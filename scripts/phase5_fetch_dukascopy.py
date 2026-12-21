@@ -7,7 +7,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.inser
 from datetime import datetime, timedelta, timezone
 from forex_phase5.dukascopy_feed import fetch_day, INSTRUMENTS
 from forex_phase5.live_feed import append_csv, last_time
-ap=argparse.ArgumentParser(); ap.add_argument("--budget-min",type=float,default=7); ap.add_argument("--backfill-days",type=int,default=120); a=ap.parse_args()
+ap=argparse.ArgumentParser(); ap.add_argument("--budget-min",type=float,default=7); ap.add_argument("--backfill-days",type=int,default=105); a=ap.parse_args()
 t_end=time.time()+a.budget_min*60; os.makedirs(os.path.join(ROOT,"data","live"),exist_ok=True); now=datetime.now(timezone.utc)
 def work(p):
     path=os.path.join(ROOT,"data","live",f"{p.lower()}_1m_live.csv"); lt=last_time(path); d=(lt if lt else now-timedelta(days=a.backfill_days)).date(); added=0; err=None
