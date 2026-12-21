@@ -4,7 +4,7 @@ Scans for new signals (writes shadow predictions), settles finished ones, update
 import sys, os, glob, argparse
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,ROOT)
 from datetime import datetime, timezone
-from forex_phase5 import ShadowRunner, Notifier, load_live, feed_status, render_dashboard
+from forex_phase5 import build_status, render_text, render_html, ShadowRunner, Notifier, load_live, feed_status, render_dashboard
 from forex_phase6 import KillSwitch, format_alert, AlertRefused
 import numpy as np
 ap=argparse.ArgumentParser(); ap.add_argument("--data",required=True); ap.add_argument("--db",default="forex_phase5_live.db"); ap.add_argument("--scores",default="forex_phase5_scores.jsonl")
@@ -30,3 +30,7 @@ for pr in made:
 prob=R.integrity()
 if prob: n.send("integrity","ledger problems",'; '.join(prob))
 render_dashboard(R,fs,as_of,path=os.path.join(ROOT,a.out),calendar_end=datetime.fromtimestamp(float(EV.max())*60,tz=timezone.utc)); print("dashboard:",a.out)
+cal_end=datetime.fromtimestamp(float(EV.max())*60,tz=timezone.utc)
+S=build_status(R,fs,as_of,EV,ks,os.path.join(ROOT,"forex_phase5_search_log.jsonl"),cal_end)
+txt=render_text(S); open(os.path.join(ROOT,"phase5_status.txt"),"w",encoding="utf-8").write(txt); open(os.path.join(ROOT,"phase5_status.html"),"w",encoding="utf-8").write(render_html(S))
+print(); print(txt)

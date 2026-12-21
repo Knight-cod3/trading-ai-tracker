@@ -2,16 +2,19 @@
 import os, sys, csv, html, shutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.path.join(ROOT,"site"); os.makedirs(OUT,exist_ok=True)
 CSS="body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;background:#fff;color:#111}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8ab4f8}th{background:#222}}nav a{margin-right:14px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #8885;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.w{overflow-x:auto}pre{white-space:pre-wrap}.n{padding:8px;border:1px solid #c80;border-radius:6px;margin:10px 0}"
-NAV='<nav><a href="index.html">Live dashboard</a><a href="research.html">Research results</a><a href="validation.html">Validation report</a></nav>'
+NAV='<nav><a href="index.html">Live dashboard</a><a href="status.html">Status</a><a href="research.html">Research results</a><a href="validation.html">Validation report</a></nav>'
 NOTE='<div class="n">Research and observation only. Not financial advice, not trade recommendations. Nothing here executes trades.</div>'
 def page(title,body): return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body>{NAV}<h1>{title}</h1>{NOTE}{body}</body></html>'
 def w(n,s): open(os.path.join(OUT,n),"w",encoding="utf-8").write(s)
+sp=os.path.join(ROOT,"phase5_status.html")
+status_html=open(sp,encoding="utf-8").read() if os.path.exists(sp) else "<p>No status yet. The tracker has not run.</p>"
+w("status.html",page("Status report",status_html))
 # live dashboard: reuse the tracker's own HTML if present
 d=os.path.join(ROOT,"phase5_dashboard.html")
 if os.path.exists(d):
     s=open(d,encoding="utf-8").read(); i=s.find("<body")
     inner=s[s.find(">",i)+1:s.rfind("</body>")] if i>=0 else s
-    w("index.html",page("Live shadow tracking",inner))
+    w("index.html",page("Live shadow tracking",status_html+inner))
 else: w("index.html",page("Live shadow tracking","<p>No live data yet. The tracker has not run.</p>"))
 # research ledger
 rows=list(csv.reader(open(os.path.join(ROOT,"results","experiment_ledger.csv"),encoding="utf-8")))

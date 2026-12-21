@@ -38,3 +38,14 @@ def test_flat_weekend_bars_first_do_not_break_detection():
     for order in ("ochl", "ohlc"):
         rows = parse_day("USDJPY", date(2026, 12, 14), make(order, n=400, flat=1000))
         for t, o, h, l, c in rows: assert l <= min(o, c) + 1e-12 and h >= max(o, c) - 1e-12
+def test_status_windows_and_formatting():
+    from datetime import datetime, timezone
+    from forex_phase5.status import window_now, next_window, _fmt
+    from datetime import timedelta
+    t = datetime(2026, 12, 21, 8, 0, tzinfo=timezone.utc)       # 03:00 New York: London window
+    n, end = window_now(t); assert n == "London" and end.hour == 5
+    t2 = datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc)     # 11:00 NY mid-morning
+    assert window_now(t2)[0].startswith("London close")
+    t3 = datetime(2026, 12, 21, 18, 0, tzinfo=timezone.utc)     # 13:00 NY: between windows; next is Asian at 20:00
+    assert window_now(t3)[0] is None and next_window(t3)[0] == "Asian"
+    assert _fmt(timedelta(minutes=135)) == "2h 15m"
