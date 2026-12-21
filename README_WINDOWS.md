@@ -6,14 +6,14 @@ This is research tracking only. It never trades and gives no trade recommendatio
 1. **Python.** Install Python 3.12+ from python.org. Tick "Add python.exe to PATH".
 2. **Unzip** this project to a plain folder, e.g. `C:\forex_research` (not OneDrive, not Program Files).
 3. **Double-click `windows\setup.bat`.** It builds a private environment, installs packages and runs the tests. All tests should pass.
-4. **OANDA practice account** (free, no money needed): create a "fxTrade Practice" account on oanda.com, then in the account's API / "Manage API Access" page generate a personal token.
+4. **(Skip: no account needed.)** Old OANDA step, not available in every country: (free, no money needed): create a "fxTrade Practice" account on oanda.com, then in the account's API / "Manage API Access" page generate a personal token.
 5. **Store the token as an environment variable, never in a file.** Open Command Prompt and run:
    `setx OANDA_TOKEN "paste-your-token-here"`
    then close the window and open a new one. (Practice is the default. For a live-account token also run `setx OANDA_ENV live`; practice is enough and recommended.)
 6. **First fetch (manual test).** In a new Command Prompt:
    ```
    cd C:\forex_research
-   .venv\Scripts\python.exe scripts\phase5_fetch_oanda.py
+   .venv\Scripts\python.exe scripts\phase5_fetch_dukascopy.py
    ```
    It downloads about 120 days of 1-minute data for EURUSD, GBPUSD, USDJPY into `data\live\`. If it prints an authorization or host error, tell me the message; I could not test the real service from my sandbox.
 7. **First tick (manual test).**

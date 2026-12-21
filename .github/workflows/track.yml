@@ -20,9 +20,8 @@ jobs:
           if git rev-parse origin/state >/dev/null 2>&1; then git checkout origin/state -- state && cp -rn state/. . ; fi
           mkdir -p data/live
       - name: Fetch prices and tick
-        env: {OANDA_TOKEN: "${{ secrets.OANDA_TOKEN }}", OANDA_ENV: practice}
         run: |
-          python scripts/phase5_fetch_oanda.py
+          python scripts/phase5_fetch_dukascopy.py
           python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"
           python scripts/build_site.py
       - name: Nightly report (once a day, ~23:00 UTC)
