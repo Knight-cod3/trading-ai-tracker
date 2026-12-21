@@ -8,7 +8,7 @@ concurrency: {group: tracker, cancel-in-progress: false}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +22,7 @@ jobs:
       - name: Fetch prices and tick
         run: |
           python scripts/phase5_fetch_dukascopy.py
-          python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"
+          if python scripts/check_ready.py; then python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"; else echo "Backfill still running; tracking starts when 100+ days are loaded."; fi
           python scripts/build_site.py
       - name: Nightly report (once a day, ~23:00 UTC)
         if: github.event_name != 'push'
@@ -30,6 +30,7 @@ jobs:
           H=$(date -u +%H); M=$(date -u +%M)
           if [ "$H" = "23" ] && [ "$M" -lt 10 ]; then python scripts/phase6_report.py && python scripts/build_site.py; fi
       - name: Save tracker state
+        if: always()
         run: |
           rm -rf state && mkdir state
           cp -r data state/ ; cp -f forex_phase5_live.db forex_phase5_scores.jsonl forex_phase5_search_log.jsonl phase5_notifications.jsonl phase6_*.jsonl phase6_*.md phase5_dashboard.html state/ 2>/dev/null || true

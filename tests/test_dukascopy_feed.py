@@ -18,3 +18,17 @@ def test_order_is_detected_for_common_layouts():
     assert str(rows[1][0]).startswith("2026-12-14 00:01")
 def test_empty_file_is_no_rows():
     assert parse_day("USDJPY", date(2026, 12, 13), b"") == []
+def test_download_retries_503_then_succeeds(monkeypatch):
+    import urllib.error, urllib.request
+    from forex_phase5 import dukascopy_feed as D
+    calls = {"n": 0}
+    class R:
+        def __enter__(s): return s
+        def __exit__(s, *a): pass
+        def read(s): return b"ok"
+    def fake(req, timeout=0):
+        calls["n"] += 1
+        if calls["n"] < 3: raise urllib.error.HTTPError("u", 503, "x", {}, None)
+        return R()
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    assert D.download("http://x", sleep=lambda s: None) == b"ok" and calls["n"] == 3

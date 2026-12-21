@@ -4,19 +4,24 @@ Record layout: 24 bytes big-endian = 5 int32 (time offset in seconds from 00:00 
 The ORDER of the four price fields is not certain from documentation, so parse_day() detects it from the data (low <= open,close <= high, and open ~ previous close).
 NOT tested against the real service from this environment (no network); the parser is tested on synthetic files in the assumed format."""
 from __future__ import annotations
-import itertools, lzma, struct, urllib.request, urllib.error
+import itertools, lzma, time, struct, urllib.request, urllib.error
 from datetime import datetime, timedelta, timezone
 BASE = "https://datafeed.dukascopy.com/datafeed"
 INSTRUMENTS = ("EURUSD", "GBPUSD", "USDJPY")
 REC = struct.Struct(">5if")
 def divisor(pair): return 1000.0 if pair.endswith("JPY") else 100000.0
 def day_url(pair, day, side): return f"{BASE}/{pair}/{day.year}/{day.month-1:02d}/{day.day:02d}/{side}_candles_min_1.bi5"
-def download(url, timeout=30):
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=timeout) as r: return r.read()
-    except urllib.error.HTTPError as e:
-        if e.code in (404, 403): return b""            # no file: weekend / holiday / not published yet
-        raise
+def download(url, timeout=30, retries=4, sleep=time.sleep):
+    """404/403 = no file (weekend, holiday, not published yet). 429/5xx and network errors are retried with growing waits (the server throttles bursts)."""
+    for k in range(retries + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=timeout) as r: return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 403): return b""
+            if k == retries or (e.code < 500 and e.code != 429): raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if k == retries: raise
+        sleep(3 * 2 ** k)
 def decode(raw):
     if not raw: return []
     data = lzma.decompress(raw); n = len(data) // REC.size
