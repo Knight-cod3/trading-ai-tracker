@@ -1,0 +1,11 @@
+{
+ "family": 8,
+ "version": "1.0",
+ "code_sha256": {
+  "forex_study/trend_pullback.py": "bba5f14e8f30b0d3b52ce1469be45f67d616d678c684d4dbe67ef34a6ae5fadd",
+  "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+  "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+  "scripts/run_family8_direction.py": "d70b1851d59d82acd064d4450e5d7fb2b94680004d5d2c06ba8f517e65ea0bcf",
+  "preregistration/family8_v1.0.md": "49d37e7918b88b665fdfca11bc6a567bd4c56ccc497413f4a8fd7c00bb2eda45"
+ }
+}

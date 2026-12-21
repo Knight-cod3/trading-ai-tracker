@@ -1,0 +1,292 @@
+{
+  "changes_from_v1.1": [
+    "Statistical procedure written as an executable algorithm (section 'procedure'); the 'sign-flip null' is replaced by a recentred studentised max-t stationary bootstrap; block length, statistic, sidedness, day index and seed fixed",
+    "Development gate tightened from family-adjusted p<0.10 to p<0.05 because synthetic calibration (200 null datasets) gave a 14.5% false-alarm rate at a nominal 10% and 6.0% at a nominal 5%",
+    "Analytic benchmark S/(T+S) removed as a baseline: it is exact only with no time limit (simulated T=5,S=15,H=60 gives 0.476 vs 0.75). Under a driftless walk the zero-skill net R is about minus total cost / S",
+    "Markup is applied by widening broker quotes (ask+m/2, bid-m/2) before simulation, not deducted afterwards, so triggers, win rates and profit factors are consistent",
+    "No trade is discarded for missing minutes inside the trade (most are no-tick minutes); a missing entry minute waits up to 5 minutes for the next bar, else the day is skipped and counted",
+    "Placebo rule and cross-pair rule now defined and placed in the survival logic; holdout gate strengthened to a Bonferroni-adjusted test",
+    "Stage-gated data loading: development/validation/holdout files are loaded by the code only up to the stage end; holdout needs an explicit unlock",
+    "Added: conservative-fill and delayed-entry sensitivities, stressed slippage, prior-exposure declaration, minimum detectable effect, and a rule that sensitivities cannot change which cells survive",
+    "Cost scenario B stays primary and fixed. XM-measured spreads, if supplied, enter as a reporting-only scenario and an 'actionable' rule"
+  ],
+  "code_sha256": {
+    "forex_phase1/__init__.py": "667d4a15b970b851e20d17510224670c14646cfb6d5a1e388ca6b9cc6da8bf41",
+    "forex_phase1/core.py": "93414ffb11d33eba82b461c4c540f6ca0f41f8bf1cf4f0f8ea081155f214d61d",
+    "forex_phase1/defaults.py": "ae9d5343ef7f0ebc90c16e7d6f2d0bcc8157faef65092da029281af9a83da679",
+    "forex_phase1/sessions.py": "5f11544bb72ac08efd9449bf88f933c2e1550ce41760a36064fcf45e63e3397c",
+    "forex_phase1/storage.py": "7eb28c3809866e3d87e461d1184baf164e411159bab9844f28c930d374b61af7",
+    "forex_study/__init__.py": "91447944015cec709e8aa7655f7e9d64e1e4508e7023a57fe3746911c0fc6fed",
+    "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+    "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+    "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+    "forex_study/stats.py": "ee7f4a4e004b0df0648b732ba8bb812748a524f9571eee7409cb6fe53b9a95a1",
+    "forex_study/synth.py": "1a0fcf9ec291db60f23933c1dbe883a518cb0bd001e84b4bff32f46b92f5f23f"
+  },
+  "costs": {
+    "commission": "0, swap: not applicable",
+    "markup_application": "quotes widened symmetrically (ask + m/2, bid - m/2) before simulation",
+    "markup_scenarios_pips_round_trip_extra_spread": {
+      "A_raw_feed": 0.0,
+      "B_primary_assumed_retail": 0.7,
+      "C_wider_retail": 1.3
+    },
+    "net_r": "(gross pips after widened quotes - slippage pips) / S",
+    "slippage_pips": "0.2 on entry, stop exits and timeout exits; none on target limit exits. Stop and target fills occur at the trigger level (optimistic when price jumps through); slippage is the correction. Stress sensitivity: 0.5 pips",
+    "spread": "actual feed bid/ask",
+    "status": "Markups and slippage are UNVERIFIED ASSUMPTIONS. If the user supplies spreads measured on the XM MT5 account they enter as reporting-only scenario D and decide whether a survivor is 'actionable' (positive net R in the scenario matching the measured costs); they never change survivors"
+  },
+  "data": {
+    "bars": "1-minute bid/ask OHLC, UTC, bar timestamp = start of the minute (verified: weekly data ends 16:59 New York), source Dukascopy (user-supplied)",
+    "file_sha256_manifest": {
+      "eurusd_1m_2020.csv": {
+        "lines": 373475,
+        "sha256": "a97923a2aa569826be593d71b2336d82ba3efb256fc803f9fa95e7cdde3f2b37"
+      },
+      "eurusd_1m_2021.csv": {
+        "lines": 370686,
+        "sha256": "0125ec0fa736d197b43c07fc4d19c24f97b3249ad1657e2a7133c2a6a1d1964d"
+      },
+      "eurusd_1m_2022.csv": {
+        "lines": 372880,
+        "sha256": "9b2a9eb362a0577c11fd338f98a77f6a2a43252fedd98240609a3e2ed74aa86b"
+      },
+      "eurusd_1m_2023.csv": {
+        "lines": 371126,
+        "sha256": "eb874012e1446cf7eba75018c2ac4c3e6df271587727828f2e5f6588bb77a0c4"
+      },
+      "eurusd_1m_2024.csv": {
+        "lines": 372768,
+        "sha256": "821f4ba8f18bc2927e11fc9dedf707684317f104271fc0523bd1ef1b4e6d7b4c"
+      },
+      "eurusd_1m_2025.csv": {
+        "lines": 372069,
+        "sha256": "674896ea3b22f92330cd077af9a1143e574aa5db1c1e3d9e36844d993be030ec"
+      },
+      "eurusd_1m_2026.csv": {
+        "lines": 352889,
+        "sha256": "6f75202ac9bb16192a77e9893a76301e5fec947cfc6b66b796fe1e39d1a33d25"
+      },
+      "gbpusd_1m_2020.csv": {
+        "lines": 374200,
+        "sha256": "502c623e7ff50c6a21ebae89e620d34c8a30dfc861504dbe66909e83c161020b"
+      },
+      "gbpusd_1m_2021.csv": {
+        "lines": 371585,
+        "sha256": "9f11db2c4cb8abf23134b7db009fd46bb3792ddd9c762a34629941d5ac4309b8"
+      },
+      "gbpusd_1m_2022.csv": {
+        "lines": 372628,
+        "sha256": "d4c68c494f2871bcf8eb5cf0b5c5edd2f4c3d9e7753a45698aa792468b97ef5d"
+      },
+      "gbpusd_1m_2023.csv": {
+        "lines": 371960,
+        "sha256": "da9a587bb313e7860f4b5460213c5eea9d81a17367842573aa3994fc4f79a9c6"
+      },
+      "gbpusd_1m_2024.csv": {
+        "lines": 372463,
+        "sha256": "47ff4a06cd59ce7eba25d483206a66956b690c3e6e996aecf3b706a33f0e9525"
+      },
+      "gbpusd_1m_2025.csv": {
+        "lines": 371075,
+        "sha256": "2367eebe563f724ecf316e2d3df933b075dfb95d91a7b7a335a3058de91d64f1"
+      },
+      "gbpusd_1m_2026.csv": {
+        "lines": 352687,
+        "sha256": "eecacbf5f50643603ceaef544998fe9de9bc1d8af4c1bdd197f7103662911574"
+      },
+      "usdjpy_1m_2020.csv": {
+        "lines": 373335,
+        "sha256": "172cc0d3ab2f1a18246242f37c6aa46a139a3e297a6977296ebbb79024df9f9a"
+      },
+      "usdjpy_1m_2021.csv": {
+        "lines": 370563,
+        "sha256": "22ef29c99f145cf596e294a6afba18c308900f172350ea88f1db1770c7fba1b8"
+      },
+      "usdjpy_1m_2022.csv": {
+        "lines": 372729,
+        "sha256": "4570c9f0c345bba39d489105484aa66a677d646ffcc0468f1c5ab434539c721b"
+      },
+      "usdjpy_1m_2023.csv": {
+        "lines": 372050,
+        "sha256": "39efa652b33b6fd342fabeb05d88cc1cc401fc1cdc5c78aeac89c850a29a6785"
+      },
+      "usdjpy_1m_2024.csv": {
+        "lines": 373377,
+        "sha256": "274be37bbf16159b20e266c6817fb34860cc2306214e05c73050b8a0ee7891cd"
+      },
+      "usdjpy_1m_2025.csv": {
+        "lines": 371688,
+        "sha256": "210ec8fcfd1c09ecccfd0bf268532c21dfa9315039f6a541b400ea96854499a7"
+      },
+      "usdjpy_1m_2026.csv": {
+        "lines": 352939,
+        "sha256": "d58fd2f07e7f5431504580db511b085243516058b14167bedd732ab5c51a9c48"
+      }
+    },
+    "pairs": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY"
+    ],
+    "range": "2020-01-01 to 2026-12-11. The 2026 file is after the analyst's knowledge cutoff and could not be independently verified",
+    "split_assignment": "New York calendar date of the entry",
+    "splits": {
+      "development": [
+        "2020-01-01",
+        "2023-12-31"
+      ],
+      "holdout_sealed": [
+        "2025-07-01",
+        "2026-12-11"
+      ],
+      "validation": [
+        "2024-01-01",
+        "2025-06-30"
+      ]
+    },
+    "stage_rule": "forex_study.bars.load_pair loads only data up to the stage end; holdout requires unlock_holdout=True, passed only after explicit user approval"
+  },
+  "directions": [
+    "long",
+    "short"
+  ],
+  "document": "Event-study pre-registration, family 1 (unconditional entries at fixed New York clock times)",
+  "entry": "Market order at the open of the first bar at or after the start minute within 5 minutes; long fills at ask open, short at bid open. Skip the day (and count it) if the market is closed or no bar exists within 5 minutes. DST-nonexistent local times are skipped.",
+  "entry_start_times_new_york_clock": {
+    "ASIAN_1900": "19:00",
+    "ASIAN_2000": "20:00",
+    "LCLOSE_1000": "10:00",
+    "LONDON_0200": "02:00",
+    "LONDON_0300": "03:00",
+    "MIDMORN_0900": "09:00",
+    "NY_0700": "07:00",
+    "NY_0800": "08:00"
+  },
+  "entry_time_notes": [
+    "User definitions (NY clock, 14 Dec 2026): Asian actual open 19:00-00:00 and a stated 'study' window 20:00-00:00 (ambiguous, so both starts are tested and counted); London session 03:00-12:00 with pre-open 02:00-03:00 and actual open 03:00-05:00; New York session 08:00-17:00 with pre-open 07:00-08:00 and actual open 08:00-09:00; London close 10:00-12:00; mid-morning 09:00-10:00 from earlier notes (provisional)",
+    "Only START times are used. Window ends and in-window setups belong to later families",
+    "Labels are New York clock times. London 'opens at 03:00 NY' only while UK and US clock changes agree; in 2026 it is 04:00 NY on 20 weekdays (9-27 Mar, 26-30 Oct). ASIAN_1900 equals 09:00 Tokyo only in winter",
+    "Pre-open vs open is reported as a paired difference per session. It is descriptive, not a selection rule"
+  ],
+  "exit_rules": {
+    "bars_evaluated": "entry bar and the next H-1 bars; the entry bar's own high/low can trigger exits",
+    "comparison_precision": "pip distances relative to entry, rounded to 1e-6 pip, so exact touches are not lost to floating point",
+    "pip": "0.0001 for EURUSD and GBPUSD, 0.01 for USDJPY",
+    "rollover_weekend": "entries 02:00-10:00 and 19:00-20:00 NY with horizons up to 120 min never cross the 17:00 rollover; Friday-evening entries are skipped because the market is closed",
+    "same_bar_conflict": "target and stop in the same bar = AMBIGUOUS: primary counts a stop-out; sensitivities count a win and a half-half split",
+    "stop": "long: bid low <= entry - S pips; short: ask high >= entry + S pips; fills at the worse of the stop level and the bar open",
+    "target": "long: bid high >= entry + T pips; short: ask low <= entry - T pips; fills at the target price",
+    "timeout": "close of the last available bar before entry + H minutes (long at bid close, short at ask close)"
+  },
+  "horizons_minutes": [
+    60,
+    120
+  ],
+  "known_confounds": [
+    "No economic calendar: NY_0700 and NY_0800 trades include scheduled 08:30 NY releases, so results are not separable from news-day volatility",
+    "Sunday-evening Asian entries trade thin liquidity after the weekend gap",
+    "1-minute bars hide intrabar order; the ambiguous-bar rule is the mitigation",
+    "Holidays are not modelled; early-close days are traded as data allows",
+    "Fills assumed at trigger level plus slippage; no queue position or latency beyond the delay sensitivity"
+  ],
+  "locked_at_utc": "2026-12-14T22:16:44Z",
+  "placebo": {
+    "count": 40,
+    "rule": "Reference distribution only (not extra hypotheses, not counted in trial_count), development stage only. For each cell, the placebo set is the mean net R of the same (pair, direction, T, S, H) at the 40 placebo start times. A development survivor must also exceed the 90th percentile of its placebo set.",
+    "starts_new_york_clock": [
+      "00:00",
+      "00:30",
+      "01:00",
+      "01:30",
+      "02:30",
+      "03:30",
+      "04:00",
+      "04:30",
+      "05:00",
+      "05:30",
+      "06:00",
+      "06:30",
+      "07:30",
+      "08:30",
+      "09:30",
+      "10:30",
+      "11:00",
+      "11:30",
+      "12:00",
+      "12:30",
+      "13:00",
+      "13:30",
+      "14:00",
+      "14:30",
+      "15:00",
+      "15:30",
+      "16:00",
+      "16:30",
+      "17:00",
+      "17:30",
+      "18:00",
+      "18:30",
+      "19:30",
+      "20:30",
+      "21:00",
+      "21:30",
+      "22:00",
+      "22:30",
+      "23:00",
+      "23:30"
+    ]
+  },
+  "power_and_expectation": "About 1,000 development trades per cell. Synthetic tests give a standard error of about 0.03R per trade for 5/5 cells, and a family-wise threshold of roughly t = 3, so only net edges of about 0.1R per trade or more are realistically detectable. After costs, 'no cell survives' is the most likely outcome and will be reported as a valid result, not a failure.",
+  "primary_metric": "mean net R per trade (R = stop distance), cost scenario B",
+  "prior_exposure": "The hypotheses (session windows, pip targets) come from educator videos and the user's earlier notes. The analyst audited the data for timestamps, spreads, gaps, weekly open/close, year start/end prices and bar counts; no returns, win rates or strategy outcomes on real data were computed. The user may have seen charts of this market.",
+  "procedure": {
+    "adjusted_p": "p_adj_k = (1 + count(maxT_b >= t_k)) / (B+1), one-sided for H0: mean <= 0, family = all trial_count cells; cells with n < 300 in the stage cannot be significant but stay in the family",
+    "also_reported": "unadjusted one-sided bootstrap p and Benjamini-Hochberg q; neither is ever a headline result",
+    "bootstrap": "stationary bootstrap (circular), mean block length 5 days, B=10000, seed 20261214; sensitivities with blocks 1 and 10 are reporting-only",
+    "day_index": "New York calendar date of the entry; all cells (all pairs) are aligned on that date and resampled jointly",
+    "implementation": "forex_study/stats.py maxt_bootstrap; code hashes recorded below",
+    "null": "recentred: t*_{b,k} = (mean*_{b,k} - mean_k)/se_k; maxT_b = max over all cells k of t*_{b,k}",
+    "panel": "X[d,k] = net R of cell k on day d, NaN if no trade",
+    "statistic": "t_k = mean_k / se_k with se_k the standard deviation of the bootstrap means"
+  },
+  "question": "Does entering at a fixed New York clock time (session pre-open or actual open), in a fixed direction, with fixed pip target, stop and time limit, produce positive NET expectancy beyond what arbitrary start times produce, after family-wise correction for all cells tried?",
+  "sensitivities_reporting_only": [
+    "Cost scenarios A, C and XM-measured D",
+    "Stress slippage 0.5",
+    "Ambiguous bars as win and as split",
+    "Conservative target fill (needs 0.1 pip trade-through)",
+    "Entry delayed by 1 minute",
+    "Exchange-local clocks (Tokyo 09:00 JST, London 08:00 Europe/London, New York 08:00)",
+    "Bootstrap block lengths 1 and 10",
+    "Breakdown by weekday and by year",
+    "Excluding Sunday-evening entries"
+  ],
+  "status": "LOCKED. Written before any real-data return, win-rate or expectancy was computed. The only real-data analysis so far is a data-quality audit (timestamps, spreads, gaps, calendar). Any change after the first real-data study run creates a new version with a recorded reason and a larger trial count.",
+  "stops_pips": [
+    5,
+    10,
+    15
+  ],
+  "survival_criteria": {
+    "cross_pair": "descriptive only: whether the same start/direction/T/S/H is positive on all three pairs in validation. Not a gate; EURUSD and GBPUSD are highly correlated and all three share the USD factor",
+    "development": "net mean R > 0 in scenario B, n >= 300, family-adjusted p < 0.05, and above the 90th percentile of its placebo set",
+    "holdout": "opened once, only for validation survivors, after user approval: net mean R > 0 and one-sided bootstrap p < 0.10 / (number of validation survivors)",
+    "sensitivities": "reporting-only and can never add or remove a survivor",
+    "validation": "development survivors only: net mean R > 0 and one-sided bootstrap p < 0.10 / (number of development survivors) (Bonferroni)"
+  },
+  "synthetic_validation_evidence": {
+    "note": "synthetic data only; says nothing about real markets",
+    "null_calibration": "200 zero-cost random-walk datasets: 14.5% any-cell false alarm at nominal 10%, 6.0% at nominal 5% (after removing a small fill-rule bias of -0.009..+0.024 R per cell)",
+    "power": "planted +0.06 pip/min drift in 03:00-05:00 NY was recovered: significant cells were only LONDON_0300 long",
+    "simulator": "vectorised simulator equals an independent bar-by-bar reference implementation on thousands of random trades, all cells, all cost settings; every outcome type exercised"
+  },
+  "targets_pips": [
+    5,
+    10,
+    15
+  ],
+  "trial_count": 864,
+  "version": "1.2",
+  "what_counts_as_success": "Reporting the true result, including finding nothing."
+}

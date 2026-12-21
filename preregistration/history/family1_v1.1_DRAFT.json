@@ -1,0 +1,127 @@
+{
+  "baselines": [
+    "Analytic driftless benchmark before costs: P(target before stop) = S/(T+S)",
+    "Placebo start times: identical rule started every 30 minutes of the FX day; a start time counts as special only if it beats the placebo distribution",
+    "Null: random sign-flip of trade direction with stationary block bootstrap by trading day, 10,000 resamples, seed 20261214"
+  ],
+  "changes_after_lock": "Any change creates a new version with a recorded reason and a larger trial count; earlier results stay on file.",
+  "changes_from_draft_1.0": [
+    "Entry times now follow the user's session definitions of 14 Dec 2026: pre-open and actual-open start times for Asian, London and New York",
+    "Dropped ASIAN_TO_LONDON 03:00 start: identical to LONDON_0300 (duplicate cells)",
+    "Asian start time is ambiguous in the user's message (actual open 19:00, 'study' window 20:00); both 19:00 and 20:00 are tested and counted",
+    "Validation gate replaced: CI lower bound > -0.05R was too lenient; now Bonferroni-adjusted one-sided bootstrap p < 0.10 across development survivors",
+    "Trial count rises from 540 to 864",
+    "Added reporting-only sensitivity using exchange-local clocks, data-gap rule, seed, day-of-week and news caveats"
+  ],
+  "costs": {
+    "commission": "0 (assumed commission-free account type)",
+    "extra_spread_markup_pips_round_trip_scenarios": {
+      "A_raw_feed": 0.0,
+      "B_primary_assumed_retail": 0.7,
+      "C_wider_retail": 1.3
+    },
+    "markup_application": "deducted from each trade's gross pips after simulation; trigger levels use feed prices (documented simplification)",
+    "net_r": "(gross_pips - markup - slippage_pips_applied) / S",
+    "slippage_pips": "0.2 on entry, 0.2 on stop exits, 0.2 on timeout exits, 0 on target (limit) exits",
+    "spread": "actual feed bid/ask is used for fills",
+    "status": "ALL markups and slippage are UNVERIFIED ASSUMPTIONS, to be replaced by spreads measured on the user's XM MT5 account",
+    "swap": "not applied; trades crossing the 17:00 NY rollover are discarded"
+  },
+  "data": {
+    "bars": "1-minute bid/ask OHLC, bar timestamp = start of the minute (verified: weekly data ends 16:59 NY), UTC, source Dukascopy (user-supplied)",
+    "data_gap_rule": "if any 1-minute bar between entry and exit is missing for more than 5 consecutive minutes, discard the trade and count it; otherwise use the last bar at or before the required time",
+    "holdout_rule": "Holdout results are computed once, only for cells that pass development and validation, after the user approves. No parameter may change afterwards.",
+    "pairs": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY"
+    ],
+    "range": "2020-01-01 to 2026-12-11; the 2026 file is after the analyst's knowledge cutoff and could not be independently verified",
+    "split_assignment": "by the New York calendar date of the entry",
+    "splits": {
+      "development": [
+        "2020-01-01",
+        "2023-12-31"
+      ],
+      "holdout_sealed": [
+        "2025-07-01",
+        "2026-12-11"
+      ],
+      "validation": [
+        "2024-01-01",
+        "2025-06-30"
+      ]
+    }
+  },
+  "directions": [
+    "long",
+    "short"
+  ],
+  "document": "Event-study pre-registration, family 1 (unconditional entries at fixed New York clock times)",
+  "entry": "Market order at the open of the 1-minute bar whose timestamp equals the start time; long fills at ask open, short at bid open. Trades are skipped if the market is closed at entry. Local times that do not exist (DST gap) are skipped.",
+  "entry_start_times_new_york_clock": {
+    "ASIAN_1900": "19:00",
+    "ASIAN_2000": "20:00",
+    "LCLOSE_1000": "10:00",
+    "LONDON_0200": "02:00",
+    "LONDON_0300": "03:00",
+    "MIDMORN_0900": "09:00",
+    "NY_0700": "07:00",
+    "NY_0800": "08:00"
+  },
+  "entry_time_notes": [
+    "User session definitions (NY clock): Asian actual 19:00-00:00 (study 20:00-00:00 stated); London session 03:00-12:00, pre-open 02:00-03:00, actual open 03:00-05:00; NY session 08:00-17:00, pre-open 07:00-08:00, actual open 08:00-09:00; London close 10:00-12:00; mid-morning 09:00-10:00 from earlier notes (provisional)",
+    "Only START times are used in family 1. Window end times and in-window setups belong to later families",
+    "Pre-open vs open: reported as a paired difference in mean net R per session. It is descriptive, not a selection rule",
+    "Studying a pre-open hour is only usable as information once a rule conditions on it (e.g. pre-open range); that is a different, conditional hypothesis family with its own trial count"
+  ],
+  "exit_rules": {
+    "entry_bar": "the entry bar itself is included in the evaluation (its own high/low can hit target or stop)",
+    "market_close": "trades whose horizon would cross Friday 17:00 NY or the 17:00 NY rollover are discarded and counted",
+    "pip": "0.0001 for EURUSD/GBPUSD, 0.01 for USDJPY",
+    "same_bar_conflict": "a bar reaching both target and stop is AMBIGUOUS: primary counts it as a stop-out; sensitivity runs report it as a win and as a half-half split",
+    "stop": "long: bid low <= entry_ask - S pips; short: ask high >= entry_bid + S pips; filled at the worse of the stop level and the bar open",
+    "target": "long: bid high >= entry_ask + T pips; short: ask low <= entry_bid - T pips; filled at the target price",
+    "timeout": "exit at the close of the last bar before entry + H minutes (long at bid close, short at ask close)"
+  },
+  "horizons_minutes": [
+    60,
+    120
+  ],
+  "known_confounds": [
+    "No economic calendar is available: NY_0800 and NY_0700-0900 trades include scheduled 08:30 NY releases (e.g. CPI, NFP), so results are not separable from news-day volatility",
+    "Sunday-evening Asian entries trade thin liquidity after the weekend gap",
+    "1-minute bars hide intrabar order; ambiguous-bar handling is the mitigation"
+  ],
+  "multiple_testing": "Family = every cell in trial_count. Adjust with a White Reality Check / max-statistic bootstrap over the whole family; also report Benjamini-Hochberg q-values. Unadjusted p-values are never headline results. Cells overlap heavily (same entry, different T/S/H), so the effective number of independent tests is smaller than the nominal count; the bootstrap handles that dependence.",
+  "primary_metric": "mean net R per trade (R = stop distance in pips), cost scenario B",
+  "question": "Does entering at a fixed New York clock time (session pre-open or actual open), in a fixed direction, with a fixed pip target, stop and time limit, produce positive NET expectancy beyond what a random-walk and arbitrary-start-time baseline produce?",
+  "sensitivity_reporting_only": [
+    "Cost scenarios A and C",
+    "Ambiguous bars as win and as split",
+    "Exchange-local clocks (Tokyo 09:00 JST, London 08:00 Europe/London, New York 08:00) instead of fixed NY clock: the NY-clock start times drift by an hour versus London for roughly 4 weeks a year and versus Tokyo across the year",
+    "Breakdown by weekday and by year",
+    "Results excluding Sunday-evening entries"
+  ],
+  "status": "DRAFT pending independent review; becomes LOCKED only when a LOCKED file with its SHA-256 is written",
+  "stops_pips": [
+    5,
+    10,
+    15
+  ],
+  "survival_criteria": {
+    "cross_pair": "a start time is only called general if the same sign appears on all three pairs",
+    "development": "net mean R > 0 in scenario B and family-adjusted p < 0.10",
+    "holdout": "opened once; mean net R > 0 in scenario B",
+    "min_trades_per_cell_per_split": 300,
+    "validation": "net mean R > 0 and Bonferroni-adjusted (by the number of development survivors) one-sided bootstrap p < 0.10"
+  },
+  "targets_pips": [
+    5,
+    10,
+    15
+  ],
+  "trial_count": 864,
+  "version": "1.1",
+  "what_counts_as_success": "Finding no surviving cell is a valid and possible outcome and will be reported as such."
+}

@@ -1,0 +1,13 @@
+{
+ "family": 12,
+ "version": "1.0",
+ "code_sha256": {
+  "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+  "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+  "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+  "forex_study/trend_pullback.py": "bba5f14e8f30b0d3b52ce1469be45f67d616d678c684d4dbe67ef34a6ae5fadd",
+  "forex_study/models10.py": "85a8922391e5a76ee7d84769dbac32781d1ee279adc2a02ad6e72e698f861be0",
+  "scripts/run_family12_fix_variants.py": "6c035df5df75421aa820a5b88ca3c5267ea82ef27631147623c6753331984105",
+  "preregistration/family12_v1.0.md": "fc5a2854d26226a146e9429180e5d4a274b67ebb56ffdb64df0e1b25294705e3"
+ }
+}

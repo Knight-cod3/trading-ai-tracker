@@ -1,0 +1,100 @@
+[
+ {
+  "test": "H1_15NY_reversal",
+  "n": 1036,
+  "hit": 0.5734,
+  "p_cluster": 9.999000099990002e-05,
+  "alpha": 0.0005208333333333333,
+  "by_pair": {
+   "EURUSD": 0.5777,
+   "GBPUSD": 0.5468,
+   "USDJPY": 0.5949
+  },
+  "by_year": {
+   "2020": 0.58,
+   "2021": 0.559,
+   "2022": 0.591,
+   "2023": 0.568,
+   "2024": 0.654,
+   "2025": 0.521,
+   "2026": 0.536
+  },
+  "pairs_ok": true,
+  "years_ok": true,
+  "passed": true
+ },
+ {
+  "test": "H2_fix_6plus_2024on",
+  "n": 1137,
+  "hit": 0.5295,
+  "p_cluster": 0.05499450054994501,
+  "alpha": 0.0125,
+  "by_pair": {
+   "EURUSD": 0.5613,
+   "GBPUSD": 0.5076,
+   "USDJPY": 0.5266
+  },
+  "by_year": {
+   "2024": 0.519,
+   "2025": 0.477,
+   "2026": 0.607
+  },
+  "pairs_ok": true,
+  "years_ok": true,
+  "passed": false,
+  "context_3to6_pips_hit": 0.5229,
+  "context_n_3to6": 459
+ },
+ {
+  "test": "H3_fix_on_forecast_big_days",
+  "n": 908,
+  "hit": 0.4802,
+  "p_cluster": 0.8569143085691431,
+  "alpha": 0.0125,
+  "by_pair": {
+   "EURUSD": 0.4829,
+   "GBPUSD": 0.5073,
+   "USDJPY": 0.4582
+  },
+  "by_year": {
+   "2022": 0.498,
+   "2023": 0.489,
+   "2024": 0.424,
+   "2025": 0.427,
+   "2026": 0.566
+  },
+  "pairs_ok": false,
+  "years_ok": false,
+  "other_days_hit": 0.5404,
+  "n_other": 1867,
+  "p_big_better_than_other": 0.9973,
+  "passed": false
+ },
+ {
+  "test": "H4_zone_large_departure",
+  "n": 2330,
+  "hit": 0.512,
+  "p_cluster": 0.12868713128687131,
+  "alpha": 0.0125,
+  "by_pair": {
+   "EURUSD": 0.5101,
+   "GBPUSD": 0.5037,
+   "USDJPY": 0.5232
+  },
+  "by_year": {
+   "2020": 0.523,
+   "2021": 0.568,
+   "2022": 0.46,
+   "2023": 0.531,
+   "2024": 0.494,
+   "2025": 0.508,
+   "2026": 0.5
+  },
+  "pairs_ok": true,
+  "years_ok": true,
+  "mid_hit": 0.5142,
+  "n_mid": 11947,
+  "p_large_better_than_mid": 0.579,
+  "passed": false
+ }
+]

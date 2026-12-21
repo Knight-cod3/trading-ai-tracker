@@ -1,0 +1,15 @@
+date_local,announce_time_local,tz,source_url,note
+2020-01-29,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Jan 28-29.  page shows no statement release date/time - statement day assumed = last meeting day (inference)
+2020-03-03,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,"UNSCHEDULED meeting listed as 'March 2'; Statement 'Released March 3, 2020' per page (date discrepancy vs heading); no time on page"
+2020-03-15,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,UNSCHEDULED meeting (Sunday); page has Statement link but no release date shown; minutes released 2020-04-08; no time on page
+2020-03-18,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,CANCELLED scheduled meeting Mar 17-18; no statement
+2020-03-19,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Notation vote; Press Release only (no meeting)
+2020-03-23,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,"Notation vote; Statement 'Released March 23, 2020'"
+2020-03-31,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Notation vote; Press Release only
+2020-04-29,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Apr 28-29; page shows no statement release date/time - statement day assumed = last meeting day (inference)
+2020-06-10,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Jun 9-10; page shows no statement release date/time - statement day assumed = last meeting day (inference)
+2020-07-29,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Jul 28-29; page shows no statement release date/time - statement day assumed = last meeting day (inference)
+2020-08-27,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Notation vote; Statement on Longer-Run Goals and Monetary Policy Strategy; no release date/time shown on page
+2020-09-16,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Sep 15-16; page shows no statement release date/time - statement day assumed = last meeting day (inference)
+2020-11-05,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Nov 4-5; page shows no statement release date/time - statement day assumed = last meeting day (inference)
+2020-12-16,,,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm,Meeting Dec 15-16; page shows no statement release date/time - statement day assumed = last meeting day (inference)

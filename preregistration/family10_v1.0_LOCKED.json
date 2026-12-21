@@ -1,0 +1,14 @@
+{
+ "family": 10,
+ "version": "1.0",
+ "code_sha256": {
+  "forex_study/models10.py": "85a8922391e5a76ee7d84769dbac32781d1ee279adc2a02ad6e72e698f861be0",
+  "forex_study/family10.py": "58d414030704cb65ea90e07d9f6d78be926700b8fadf63db15e9b28ecc9f76d6",
+  "forex_study/trend_pullback.py": "bba5f14e8f30b0d3b52ce1469be45f67d616d678c684d4dbe67ef34a6ae5fadd",
+  "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+  "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+  "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+  "scripts/run_family10_models.py": "7d901592f1d62725a0e0f13bdd516c840d2e5bc173900d703f322cb59f00d4ac",
+  "preregistration/family10_v1.0.md": "bb89a2e829295fd01060058e322d66ca29f8a32630356f22837429ad4e2292d4"
+ }
+}

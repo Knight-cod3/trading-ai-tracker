@@ -1,0 +1,39 @@
+{
+  "alphas": {
+    "T1": "0.05/4",
+    "T2": "0.05/4"
+  },
+  "amendments": [
+    {
+      "new_run_script_sha256": "0c0ada85041ba949a5c4dfc72f96188710832dba5eb28961d53677e2cca45b1d",
+      "what": "run_family7_holdout.py: fixed `.date` -> `.date()` TypeError that crashed the run before any outcome was computed or displayed. No design, threshold, model or test change. Marker file of the crashed attempt kept as HOLDOUT_OPENED_family7_attempt1_crashed.txt.",
+      "when": "2026-12-17"
+    }
+  ],
+  "approved_by_user": "2026-12-17 18:22 America/New_York",
+  "code_sha256": {
+    "forex_phase1/__init__.py": "667d4a15b970b851e20d17510224670c14646cfb6d5a1e388ca6b9cc6da8bf41",
+    "forex_phase1/core.py": "93414ffb11d33eba82b461c4c540f6ca0f41f8bf1cf4f0f8ea081155f214d61d",
+    "forex_phase1/defaults.py": "ae9d5343ef7f0ebc90c16e7d6f2d0bcc8157faef65092da029281af9a83da679",
+    "forex_phase1/sessions.py": "5f11544bb72ac08efd9449bf88f933c2e1550ce41760a36064fcf45e63e3397c",
+    "forex_phase1/storage.py": "7eb28c3809866e3d87e461d1184baf164e411159bab9844f28c930d374b61af7",
+    "forex_study/__init__.py": "91447944015cec709e8aa7655f7e9d64e1e4508e7023a57fe3746911c0fc6fed",
+    "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+    "forex_study/cond.py": "192e7b40f368e56a1bfd1d1a7414285f7add8e7c0be90806917e1183b79b2cff",
+    "forex_study/forecast.py": "10cda917a8990a96f6c7560af2bc42e9505e75c8275650e7e6cc6250e9c2c2a0",
+    "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+    "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+    "forex_study/stats.py": "ee7f4a4e004b0df0648b732ba8bb812748a524f9571eee7409cb6fe53b9a95a1",
+    "forex_study/synth.py": "1a0fcf9ec291db60f23933c1dbe883a518cb0bd001e84b4bff32f46b92f5f23f",
+    "scripts/run_family7_holdout.py": "0c0ada85041ba949a5c4dfc72f96188710832dba5eb28961d53677e2cca45b1d",
+    "scripts/train_forecast_model.py": "4819227b82b6b27e1d80ea99da1619379638b45f2ecec2decb140fc62f451518"
+  },
+  "data_manifest_sha256": "060779e4b6646db3608b06b39e728855fd00ffdc6bbf147d7e02211cb28f658d",
+  "design_sha256": "091c3fa50b9e3b305b44aa1fa738226b9b0576aba1536bfeed7e7b040c7e828b",
+  "events_sha256": "68cdf24a143b3902b0c1277b7bc711de4e9a9a5db2c1c1d0dd0eaba9910980fd",
+  "family": "family7_v1.0",
+  "holdout_start": "2025-07-01",
+  "model_sha256": "54e04fa913dedd0638ea4078ce4b9dfcc3da1fde3570757f02a09173faf91214",
+  "odds_table_sha256": "2d88b871467240205ba0185528d7393ad51fe3d62ff35ddb5259cac1aa0c0cef",
+  "status": "LOCKED one-shot holdout"
+}

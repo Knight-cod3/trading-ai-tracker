@@ -1,0 +1,16 @@
+{
+ "family": 14,
+ "version": "1.0",
+ "locked": "2026-12-19",
+ "code_sha256": {
+  "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+  "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+  "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+  "forex_study/models10.py": "85a8922391e5a76ee7d84769dbac32781d1ee279adc2a02ad6e72e698f861be0",
+  "forex_study/family13.py": "ebb3dd05e1dff65898b4ed7bf534e61a2d32f136d955b79493750376dfa76211",
+  "forex_study/forecast.py": "10cda917a8990a96f6c7560af2bc42e9505e75c8275650e7e6cc6250e9c2c2a0",
+  "scripts/run_family14.py": "7cdd140ce9e245f1276972aacd798573bedc53dffe0b5d5aa03ac0ec0f17ecc1",
+  "models/forecast_v1.pkl": "54e04fa913dedd0638ea4078ce4b9dfcc3da1fde3570757f02a09173faf91214",
+  "preregistration/family14_v1.0.md": "5f0d0866cf3c435f0f2684e7427db19d795acfa464ef69859946c23454a6cebe"
+ }
+}

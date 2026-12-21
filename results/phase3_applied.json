@@ -1,0 +1,141 @@
+{
+ "pbo_f10_f11": {
+  "trials": [
+   "A1",
+   "A2",
+   "B",
+   "C",
+   "D",
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6"
+  ],
+  "quarters": 28,
+  "pbo": 0.15714285714285714,
+  "n_combinations": 70,
+  "median_logit": 2.3978952727983702
+ },
+ "gauntlet": {
+  "fix_reversal_C": {
+   "verdict": "PASS",
+   "recommended_status": "PROVISIONAL (direction evidence only; no after-cost expectancy yet)",
+   "n": 3852,
+   "oos_n": 1596,
+   "value": 0.5368639667705088,
+   "in_sample": 0.5434397163120568,
+   "oos": 0.5275689223057645,
+   "p_unadjusted": 0.00029997000299970003,
+   "p_adjusted": 0.0,
+   "p_oos": 0.038696130386961305,
+   "year_share_above_null": 1.0,
+   "by_year": {
+    "2020": 0.571,
+    "2021": 0.587,
+    "2022": 0.515,
+    "2023": 0.508,
+    "2024": 0.507,
+    "2025": 0.505,
+    "2026": 0.576
+   },
+   "gates": [
+    {
+     "gate": "enough events",
+     "passed": true,
+     "detail": "n=3852 (need 300)"
+    },
+    {
+     "gate": "out-of-sample data present",
+     "passed": true,
+     "detail": "OOS n=1596 (need 100)"
+    },
+    {
+     "gate": "beats null after multiple-testing correction",
+     "passed": true,
+     "detail": "adjusted p=0.0000 for 11 trials (alpha 0.05)"
+    },
+    {
+     "gate": "holds out of sample",
+     "passed": true,
+     "detail": "OOS value 0.5276, OOS p=0.039"
+    },
+    {
+     "gate": "consistent across years",
+     "passed": true,
+     "detail": "100% of years above null (need 60%)"
+    },
+    {
+     "gate": "better than best-of-N noise",
+     "passed": true,
+     "detail": "observed z=3.43 vs typical best of 11 noise tests z=1.62"
+    },
+    {
+     "gate": "low probability of backtest overfitting",
+     "passed": true,
+     "detail": "PBO=0.16 (need < 0.50)"
+    }
+   ]
+  },
+  "zone_return_M1": {
+   "verdict": "FAIL",
+   "recommended_status": "REGIME_UNSTABLE",
+   "n": 13969,
+   "oos_n": 5734,
+   "value": 0.5142816235951034,
+   "in_sample": 0.5224043715846994,
+   "oos": 0.5026159748866411,
+   "p_unadjusted": 0.0005999400059994001,
+   "p_adjusted": 0.0,
+   "p_oos": 0.34326567343265674,
+   "year_share_above_null": 0.7142857142857143,
+   "by_year": {
+    "2020": 0.53,
+    "2021": 0.52,
+    "2022": 0.523,
+    "2023": 0.518,
+    "2024": 0.495,
+    "2025": 0.498,
+    "2026": 0.516
+   },
+   "gates": [
+    {
+     "gate": "enough events",
+     "passed": true,
+     "detail": "n=13969 (need 300)"
+    },
+    {
+     "gate": "out-of-sample data present",
+     "passed": true,
+     "detail": "OOS n=5734 (need 100)"
+    },
+    {
+     "gate": "beats null after multiple-testing correction",
+     "passed": true,
+     "detail": "adjusted p=0.0000 for 11 trials (alpha 0.05)"
+    },
+    {
+     "gate": "holds out of sample",
+     "passed": false,
+     "detail": "OOS value 0.5026, OOS p=0.343"
+    },
+    {
+     "gate": "consistent across years",
+     "passed": true,
+     "detail": "71% of years above null (need 60%)"
+    },
+    {
+     "gate": "better than best-of-N noise",
+     "passed": true,
+     "detail": "observed z=3.24 vs typical best of 11 noise tests z=1.62"
+    },
+    {
+     "gate": "low probability of backtest overfitting",
+     "passed": true,
+     "detail": "PBO=0.16 (need < 0.50)"
+    }
+   ]
+  }
+ }
+}

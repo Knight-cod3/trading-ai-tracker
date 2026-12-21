@@ -1,0 +1,37 @@
+family,what_was_tested,data,metric,result,status
+1,Time-of-day entries (864 cells),dev,gross+costs R,0 survivors; median -0.169R,closed
+2,"12 conditional drift/range-break hypotheses (648 cells, news-excluded)",dev,net R,0 survivors; median -0.164R,closed
+3,USDJPY window continuation (3 tests),validation,pips,0 of 3 passed,closed
+4,Reversal after close beyond 60-min extreme etc. (12 gross tests),validation,gross pips,"H_a passed EURUSD +0.26, USDJPY +0.38 pips; below spread; others failed",closed (real but tiny)
+5,"Conditioned micro-fade, 60-min exit (6 tests)",validation,gross pips,0 of 6 passed (USDJPY narrow miss p=0.009 vs 0.0083),closed
+6,Window move-size forecast + direction after opening stretch,validation,AUC / tier gap,Size forecast AUC 0.70-0.79 passed; tier gap 3 of 4; direction none,size confirmed
+7,"Frozen size forecast, one-shot holdout 2025-07..2026-12",holdout,AUC / tier gap,AUC 0.67-0.75 all passed; tier gap 3 of 4; recent big-move rate lower than long-run,"size confirmed, holdout consumed"
+8,"Trend-pullback strategy scaled to windows (H4/H1/M15), direction only, zero cost",full sample,win rate vs random direction,25.2% at 2R vs 27.2% random; 48.6% at 1R vs 49.9%; n=774,failed
+9,Key levels: Asian window moves away from nearest level (2 tests),validation,hit rate,"52.6% / 53.2%, p=0.30 / 0.15",failed
+9x,Direction rules on model-'big' days (138 rules),dev exploration,accuracy,"max |z| = 2.3, nothing","closed, not confirmed"
+10-A1,Home-hours drift: EURUSD/GBPUSD down in London 2-5,full sample,hit rate,"49.0%, p=0.82",failed
+10-A2,Home-hours drift: USDJPY up in Asian window,full sample,hit rate,"50.7%, p=0.32",failed
+10-B,"Round-number bounce (50-pip levels), 30 min",full sample,hit rate,"48.3% (breaking through slightly more often), n=10,823",failed
+10-C,"4 PM London fix: reverse prior 30-min move, next 30 min",full sample,hit rate,"53.7%, n=3,852, p<0.0001, all pairs, all 7 years; placebo hours 49-53%; mean 0.56 pip",PASSED (small)
+10-D,Donchian trend breakout -> window direction,full sample,hit rate,"49.8%, p=0.93",failed
+11-M1,"Supply/demand zone first return, bounce, 60 min",full sample,hit rate,"51.4%, n=13,969, p=0.0014; 2020-23 52-53% fading to ~50% in 2024-25","PASSED (tiny, decaying)"
+11-M2,Consolidation fade at range edges,full sample,hit rate,"50.3%, p=0.41",failed
+11-M3,Direction follow-through after small pullback,full sample,hit rate,"50.8%, p=0.10",failed
+11-M4,Opening-range break with retest,full sample,hit rate,"49.3%, p=0.73",failed
+11-M5,Key-level break and retest,full sample,hit rate,"47.6%, p=0.91",failed
+11-M6,Compression breakout,full sample,hit rate,"47.3%, p=1.0",failed (leans the other way)
+12-V1,"Fix reversal, 15 min before / 15 min after, 2024-26",validation+holdout,hit rate,"53.2%, n=1,356, p=0.005; 2024 54.0, 2025 45.9, 2026 61.1",PASSED formally (unstable by year)
+12-V2,"Fix reversal, 15 min before / 30 min after, 2024-26",validation+holdout,hit rate,"50.5%, p=0.25",failed
+13-H1,Reversal at 15:00 NY after a large 30-min move,full sample,hit rate,"57.3%, n=1,036, p<0.0001; all pairs and years above 50%; 0.46 pip gross, -0.08 pip net",PASSED (unconfirmed; best-of-24-hours selection; tiny pips)
+13-H2,Fix reversal only when pre-fix move >= 6 pips,2024-26,hit rate,"52.95%, p=0.055",failed
+13-H3,Fix reversal on forecast-big days,2022-26,hit rate,48.0% vs 54.0% other days,failed (opposite)
+13-H4,Zone return stronger after larger departure,full sample,hit rate,51.2% vs 51.4%,failed
+14-T1,Fix reversal weaker on forecast-big days (replication),2020-21 backward model,hit rate diff,"other 60.3% vs big 54.0%, same sign all 3 pairs, p=0.033 (needed <0.025)",failed (narrowly)
+14-T2,"15:00 NY reversal USDJPY, executable net pips",2020-26,mean net pip,"+0.55 pip, p=0.22; 5/7 years positive; +0.44 with 1-min gap; ~0.04 with 1-pip all-in cost",failed
+P5-discovery-history,Discovery lane history scan (357 probes: window x pair x feature cell),2020-03..2023-12,"two-sided up-rate vs 50%, BH q<0.05, n>=100, same direction in both halves","0 leads, 0 strong; cumulative search burden now 427",no pattern found
+15-N1a,Daily trend bias (20-day) -> window direction,2020-26 screen,hit rate,"50.6%, n=15,479, p=0.09",failed
+15-N1b,Daily trend bias (60-day) -> window direction,2020-26 screen,hit rate,"49.8%, p=0.68",failed
+15-N2,Intraday momentum (first 30 min -> last 30 min),2020-26 screen,hit rate,"50.6%, n=12,217, p=0.13",failed
+15-N3,Asian-range breakout at London open,2020-26 screen,hit rate,"50.1%, n=2,988, p=0.45",failed
+15-N4,Previous-day close location -> London/NY direction,2020-26 screen,hit rate,"49.1%, n=4,344, p=0.85",failed
+15-N7,Post-news continuation (+5 min -> +35 min),2020-26 screen,hit rate,"50.6%, n=3,660, p=0.30",failed

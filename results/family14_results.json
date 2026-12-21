@@ -1,0 +1,51 @@
+[
+ {
+  "test": "T1_fix_reversal_other_vs_big_2020_21",
+  "n_big": 346,
+  "n_other": 712,
+  "hit_big": 0.5405,
+  "hit_other": 0.6025,
+  "by_pair": {
+   "EURUSD": {
+    "big": 0.5169,
+    "other": 0.5885
+   },
+   "GBPUSD": {
+    "big": 0.5091,
+    "other": 0.6151
+   },
+   "USDJPY": {
+    "big": 0.5932,
+    "other": 0.6021
+   }
+  },
+  "pairs_same_sign": 3,
+  "q_big": 0.5647911771691538,
+  "share_big": 0.327,
+  "p_other_better": 0.0328,
+  "passed": false
+ },
+ {
+  "test": "T2_USDJPY_1500_reversal_net",
+  "n": 352,
+  "mean_gross_pip": 1.036,
+  "mean_net_pip": 0.553,
+  "p_net_gt0": 0.2224,
+  "hit_net_pos": 0.574,
+  "net_by_year": {
+   "2020": 0.387,
+   "2021": 0.28,
+   "2022": -0.924,
+   "2023": 0.213,
+   "2024": 1.914,
+   "2025": -0.881,
+   "2026": 3.025
+  },
+  "years_positive": 5,
+  "net_gap1_mean": 0.438,
+  "p_gap1_gt0": 0.2612,
+  "net_with_1pip_allin_cost": 0.036,
+  "mean_spread_pip": 0.473,
+  "passed": false
+ }
+]

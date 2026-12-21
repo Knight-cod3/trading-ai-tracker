@@ -1,0 +1,14 @@
+{
+ "family": 15,
+ "version": "1.0",
+ "locked": "2026-12-20",
+ "alpha_each": 0.008333333333333333,
+ "code_sha256": {
+  "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+  "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+  "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+  "scripts/run_family15.py": "6afb5e5c0b93528339c9a6ff152773f521f24e75428ab1b89ff334c127cb0e86",
+  "calendar/events_tier1_epoch_min.npy": "68cdf24a143b3902b0c1277b7bc711de4e9a9a5db2c1c1d0dd0eaba9910980fd",
+  "preregistration/family15_v1.0.md": "dec6201347d6cfdfbb3b1510c44abd86734ea3c6d8d7b24a7007f2ea6c0140ec"
+ }
+}

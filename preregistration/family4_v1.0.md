@@ -1,0 +1,8 @@
+# Family 4 pre-registration v1.0 (LOCKED on user approval 2026-12-17)
+Purpose: confirm or reject four directional-bias hypotheses found in a development-data scan (2020-2023). Confirmation data: VALIDATION 2024-01-01..2025-06-30 (used earlier only for the 3 USDJPY tests of Family 3). Holdout sealed.
+Measurement: GROSS pips on 1-min mid prices, no costs. "gain" = pips in the hypothesised direction. Test: mean gain > 0, one-sided, day-cluster bootstrap (B=10000, seed 20261218). Family = 4 hypotheses x 3 pairs = 12 tests, Bonferroni alpha = 0.05/12 = 0.00417. Also required: n >= 200. Costs (median feed spread) reported beside results, not gating.
+H_a (60-min extreme break): at a 1-min close beyond the previous 60-min high/low (events >= 10 min apart), gain = reversal move (back toward the broken level) from that close to 30 min later.
+H_b (overshoot fakeout): bar's high exceeds previous 60-min high (or low breaks low) by > 3 pips but the close is back inside; gain = reversal move over 30 min.
+H_c (directional regime): sampled every 15 min, efficiency ratio over 60 min in the top tercile (cutoff from DEVELOPMENT sample per pair); gain = reversal of the trailing 60-min move over the next 15 min.
+H_d (zone through-move): 5-min supply/demand zones as in the scan (impulse >= 2 x ATR14 within 3 bars away from last opposite-colour bar, base low/high not broken, spacing >= 12 bars, first return 15..1440 min later); entry at the zone edge; gain = move THROUGH the zone (opposite to the zone's reversal direction) over 60 min.
+Pass: mean gain > 0, one-sided p < alpha, n >= 200. A pass only advances the hypothesis to a cost-aware trading rule and the sealed holdout; it is not a trading signal.

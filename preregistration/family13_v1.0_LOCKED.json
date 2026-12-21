@@ -1,0 +1,17 @@
+{
+ "family": 13,
+ "version": "1.0",
+ "code_sha256": {
+  "forex_study/bars.py": "e786e2626dd63f892d684ecbcf7a3eefbbbc309cbad83d93f89b7d373e629af9",
+  "forex_study/sim.py": "2d911210b342247e5fd3fbdafc54dcaff547a20ca1d4ac93b58667c9c9d31b36",
+  "forex_study/panel.py": "ce0843615b46367eb9b3b9a28d3ea3f4884a23e2f0f373b01337c3e74f55b7f4",
+  "forex_study/trend_pullback.py": "bba5f14e8f30b0d3b52ce1469be45f67d616d678c684d4dbe67ef34a6ae5fadd",
+  "forex_study/models10.py": "85a8922391e5a76ee7d84769dbac32781d1ee279adc2a02ad6e72e698f861be0",
+  "forex_study/models13.py": "b0035b2fd212afd629c43cfd03cddca8998cd6162848b0ba5912b453a596d219",
+  "forex_study/family13.py": "ebb3dd05e1dff65898b4ed7bf534e61a2d32f136d955b79493750376dfa76211",
+  "forex_study/forecast.py": "10cda917a8990a96f6c7560af2bc42e9505e75c8275650e7e6cc6250e9c2c2a0",
+  "forex_phase3/bootstrap.py": "8e717688520e5f48167f854b2dc1d2b7148319e5429236f92cdadaab0579f872",
+  "scripts/run_family13.py": "179e86cfc3168d01c0c5067dc329406d7ce9d827641ad1169a4c34756f8032be",
+  "preregistration/family13_v1.0.md": "4b02d29016eea6ab051ccda461e897681e31072e939952c79949b69600660fb8"
+ }
+}

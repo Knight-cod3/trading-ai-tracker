@@ -1,0 +1,49 @@
+name: track-and-publish
+on:
+  schedule: [{cron: "*/10 * * * *"}]
+  workflow_dispatch:
+  push: {branches: [main]}
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: tracker, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install numpy pandas scipy scikit-learn tzdata
+      - name: Restore tracker state (separate branch)
+        run: |
+          git fetch origin state || true
+          if git rev-parse origin/state >/dev/null 2>&1; then git checkout origin/state -- state && cp -rn state/. . ; fi
+          mkdir -p data/live
+      - name: Fetch prices and tick
+        env: {OANDA_TOKEN: "${{ secrets.OANDA_TOKEN }}", OANDA_ENV: practice}
+        run: |
+          python scripts/phase5_fetch_oanda.py
+          python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"
+          python scripts/build_site.py
+      - name: Nightly report (once a day, ~23:00 UTC)
+        if: github.event_name != 'push'
+        run: |
+          H=$(date -u +%H); M=$(date -u +%M)
+          if [ "$H" = "23" ] && [ "$M" -lt 10 ]; then python scripts/phase6_report.py && python scripts/build_site.py; fi
+      - name: Save tracker state
+        run: |
+          rm -rf state && mkdir state
+          cp -r data state/ ; cp -f forex_phase5_live.db forex_phase5_scores.jsonl forex_phase5_search_log.jsonl phase5_notifications.jsonl phase6_*.jsonl phase6_*.md phase5_dashboard.html state/ 2>/dev/null || true
+          git config user.name tracker; git config user.email tracker@users.noreply.github.com
+          git checkout --orphan statetmp; git rm -rf --cached . >/dev/null 2>&1
+          git add -f state; git commit -qm "state $(date -u +%FT%TZ)"
+          git push -f origin statetmp:state
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  deploy:
+    needs: run
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
