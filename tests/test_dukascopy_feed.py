@@ -2,11 +2,12 @@ import sys, os, lzma, struct, random
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from datetime import date
 from forex_phase5.dukascopy_feed import parse_day, day_url, REC
-def make(order, n=300, seed=1):
+def make(order, n=300, seed=1, flat=0):
     rnd = random.Random(seed); px = 108000; out = b""
+    for i in range(flat): out += REC.pack(i * 60, px, px, px, px, 0.0)
     for i in range(n):
         o = px; c = o + rnd.randint(-8, 8); h = max(o, c) + rnd.randint(0, 5); l = min(o, c) - rnd.randint(0, 5); px = c
-        ohlc = {"o": o, "h": h, "l": l, "c": c}; out += REC.pack(i * 60, *[ohlc[k] for k in order], 1.0)
+        ohlc = {"o": o, "h": h, "l": l, "c": c}; out += REC.pack((i + flat) * 60, *[ohlc[k] for k in order], 1.0)
     return lzma.compress(out)
 def test_url_uses_zero_based_month():
     assert day_url("EURUSD", date(2026, 12, 14), "BID").endswith("/EURUSD/2026/11/14/BID_candles_min_1.bi5")
@@ -32,3 +33,8 @@ def test_download_retries_503_then_succeeds(monkeypatch):
         return R()
     monkeypatch.setattr(urllib.request, "urlopen", fake)
     assert D.download("http://x", sleep=lambda s: None) == b"ok" and calls["n"] == 3
+
+def test_flat_weekend_bars_first_do_not_break_detection():
+    for order in ("ochl", "ohlc"):
+        rows = parse_day("USDJPY", date(2026, 12, 14), make(order, n=400, flat=1000))
+        for t, o, h, l, c in rows: assert l <= min(o, c) + 1e-12 and h >= max(o, c) - 1e-12

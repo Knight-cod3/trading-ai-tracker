@@ -26,15 +26,18 @@ def decode(raw):
     if not raw: return []
     data = lzma.decompress(raw); n = len(data) // REC.size
     return [REC.unpack_from(data, i * REC.size) for i in range(n)]
+PRIOR = (0, 3, 2, 1)   # (open, high, low, close) positions for the layout time,open,close,low,high that Dukascopy/JForex use; kept on ties
 def detect_order(recs):
-    """Return the permutation (idx_open, idx_high, idx_low, idx_close) into the four price ints that best fits OHLC logic."""
-    best, best_s = None, -1
-    for perm in itertools.permutations(range(4)):
+    """Return (idx_open, idx_high, idx_low, idx_close) into the four price ints that best fits OHLC logic. Only bars that moved are used (flat weekend filler bars fit every layout),
+    the layout above wins ties, and open ~ previous close breaks the open/close ambiguity."""
+    live = [r for r in recs if len(set(r[1:5])) > 1][:3000]
+    if not live: return PRIOR
+    cands = [PRIOR] + [q for q in itertools.permutations(range(4)) if q != PRIOR]; best, best_s = PRIOR, -1
+    for perm in cands:
         io, ih, il, ic = perm; s = 0; prev = None
-        for r in recs[:400]:
+        for r in live:
             p = r[1:5]; o, h, l, c = p[io], p[ih], p[il], p[ic]
-            s += 3 * (l <= min(o, c) and h >= max(o, c)); s += (prev is not None and abs(o - prev) <= 2)
-            prev = c
+            s += 3 * (l <= min(o, c) and h >= max(o, c)); s += (prev is not None and abs(o - prev) <= 2); prev = c
         if s > best_s: best, best_s = perm, s
     return best
 def parse_day(pair, day, raw, order=None):
