@@ -1,17 +1,18 @@
 # Running the shadow tracker on Windows
 
-Research tracking only. It never trades and gives no trade recommendations. Prices come from Dukascopy's free public feed (the same source as the research data): no account, no token.
+Research tracking only. It never trades and gives no trade recommendations. Live prices come from Twelve Data (free key). The starting history is Dukascopy research data, so the series mixes two sources: small price differences at the join are possible.
 
 ## One-time setup
 1. **Python.** Install Python 3.12+ from python.org. Tick "Add python.exe to PATH".
 2. **Unzip** this project to a plain folder, e.g. `C:\forex_research` (not OneDrive, not Program Files).
 3. **Double-click `windows\setup.bat`.** It builds a private environment, copies the starting price history (data\seed, through 2026-12-11) into `data\live`, installs packages and runs the tests. All tests should pass.
-4. **First fetch (manual test).** In Command Prompt:
+4. **Twelve Data key.** Free key from twelvedata.com (email sign-up). Save it as a user environment variable (never in a file, never in a chat):
+   `setx TWELVE_DATA_KEY "paste-your-key-here"` then close and reopen Command Prompt. Then fetch once by hand:
    ```
    cd C:\forex_research
-   .venv\Scripts\python.exe scripts\phase5_fetch_dukascopy.py
+   .venv\Scripts\python.exe scripts\phase5_fetch_twelvedata.py
    ```
-   It downloads the days since 2026-12-11. Dukascopy sometimes answers "503 Service Unavailable" when busy. That is normal: it stops, saves what it got and continues next time.
+   The first run catches up from 2026-12-11 (about 12 requests, ~2 minutes). Twelve Data gives mid prices only; the tracker adds an assumed half-spread, so net pips are approximate. Free limit is ~800 credits/day; the tracker rests during market-closed hours and two quiet spells (NY 12:30-14:30 and 16:45-19:30) to stay under it.
 5. **First tick (manual test).**
    ```
    .venv\Scripts\python.exe scripts\check_ready.py
@@ -23,7 +24,7 @@ Research tracking only. It never trades and gives no trade recommendations. Pric
 
 ## Keep in mind
 - **The PC must be on and awake during the four windows** (NY time: 20-24, 02-05, 07-09, 10-12). Gaps cause missed or "unofficial" (late-logged) signals, which are excluded from scores. The kill switch halts new predictions if the feed goes stale (more than ~15 minutes behind).
-- **Dukascopy's newest minutes may arrive late.** I could not measure how late from my sandbox. If the dashboard keeps showing a stale feed during market hours, tell me.
+- **Twelve Data may lag a minute or two and has not been tested from my sandbox.** If the status page keeps saying BLIND during market hours, tell me.
 - **News calendar** covers until 2027-12-17. Extend it in late 2027 (`scripts\build_events_live.py`). BoE/FOMC 2027 dates are provisional.
 - **Emergency stop:** create an empty file named `HALT` in the project folder. Only you can resume (delete it and see README_phase6).
 - **Logs:** `logs\tick.log`, `logs\nightly.log`, `logs\discovery.log`.

@@ -1,6 +1,6 @@
 name: track-and-publish
 on:
-  schedule: [{cron: "*/10 * * * *"}]
+  schedule: [{cron: "*/5 * * * *"}]
   workflow_dispatch:
   push: {branches: [main]}
 permissions: {contents: write, pages: write, id-token: write}
@@ -21,9 +21,12 @@ jobs:
           mkdir -p data/live
           for p in eurusd gbpusd usdjpy; do [ -f data/live/${p}_1m_live.csv ] || cp data/seed/${p}_1m_live.csv data/live/; done
       - name: Fetch prices and tick
+        env: {TWELVE_DATA_KEY: "${{ secrets.TWELVE_DATA_KEY }}"}
         run: |
-          python scripts/phase5_fetch_dukascopy.py
-          if python scripts/check_ready.py; then python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"; else echo "Backfill still running; tracking starts when 100+ days are loaded."; fi
+          if python scripts/phase5_active.py; then
+            python scripts/phase5_fetch_twelvedata.py
+            if python scripts/check_ready.py; then python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"; else echo "History not ready yet."; fi
+          else echo "Resting: no tick."; fi
           python scripts/build_site.py
       - name: Nightly report (once a day, ~23:00 UTC)
         if: github.event_name != 'push'

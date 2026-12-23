@@ -12,7 +12,7 @@ Research/observation only. No trades, no recommendations.
    git remote add origin https://github.com/YOUR-NAME/YOUR-REPO.git
    git push -u origin main
    ```
-3. No token or account is needed: prices come from Dukascopy's public feed (the same source as the research data).
+3. Add your Twelve Data key: repo **Settings > Secrets and variables > Actions > New repository secret**, name `TWELVE_DATA_KEY`. Never paste the key into a file or chat.
 4. Repo **Settings > Pages > Source: GitHub Actions**.
 5. **Actions** tab > "track-and-publish" > Run workflow. First run backfills 120 days of prices.
 
@@ -20,5 +20,5 @@ Research/observation only. No trades, no recommendations.
 - **Private Pages needs a paid GitHub plan** (Pro/Team/Enterprise). On the free plan, Pages from a private repo is not available; a public repo would show all signals and results to anyone. Alternatives: keep the repo private and read the dashboard from the Actions run's artifact, or run the Windows tasks locally.
 - **GitHub's scheduler is best-effort.** "Every 10 minutes" often runs late or skips. Predictions logged late are marked unofficial and excluded from scores, so some events will be lost. The Windows PC with a 5-minute task is more reliable.
 - **State lives on a `state` branch that is overwritten each run**, so the hash-chained ledgers lose git history (the chain inside the files stays intact). Do not run both the PC tracker and GitHub tracker; keep one source of truth.
-- The Dukascopy fetch has not been tested against the real service yet, and how late its newest minutes appear is unknown. If it lags more than ~15 minutes, the stale-feed kill switch will halt new predictions.
+- Twelve Data fetch is untested against the live service. Free plan ~800 credits/day, so the workflow rests during closed-market hours and two quiet spells. The kill switch halts predictions if the feed is more than ~15 minutes behind, and only you can resume it.
 - The nightly report starting the 90-day clocks happens on the first scheduled run after 23:00 UTC.
