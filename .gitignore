@@ -5,4 +5,5 @@ data/live/
 logs/
 site/
 *.db
+!forex_phase2.db
 phase5_notifications.jsonl

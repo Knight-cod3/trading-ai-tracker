@@ -63,4 +63,6 @@ class Pusher:
         return used
     def sink(self, n):
         """Notifier sink: forwards the relevant kinds of tracker notifications. (Signals are pushed separately, with the full alert text.)"""
-        if n["kind"] in ("evidence", "drift_alarm", "integrity", "feed_stale"): self.push(n["kind"], n["title"], n.get("body", "") or n["title"], key=n["title"])
+        if n["kind"] in ("evidence", "drift_alarm", "integrity", "feed_stale"):
+            t = n["title"]; key = "prediction refused" if t.startswith("prediction refused") else "cannot score" if t.startswith("cannot score") else t   # one message per problem type, not per event
+            self.push(n["kind"], t, n.get("body", "") or t, key=key)

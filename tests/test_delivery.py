@@ -21,3 +21,7 @@ def test_state_persists_and_failures_never_raise(tmp_path):
     p = Pusher(str(tmp_path / "s.json"), env=ENV, post=bad); assert p.push("evidence", "t", "b") == []      # no raise
     p2 = Pusher(str(tmp_path / "s.json"), env=ENV, post=Rec()); p2.push("evidence", "t", "b", key="k")
     assert json.load(open(tmp_path / "s.json"))
+def test_refusals_collapse_to_one_message(tmp_path):
+    r = Rec(); p = Pusher(str(tmp_path / "s.json"), env={"NTFY_TOPIC": "abcdefgh"}, post=r)
+    for i in range(5): p.sink(dict(kind="integrity", title=f"prediction refused LIVE-x-{i}", body="unknown hypothesis version"))
+    assert len(r.calls) == 1
