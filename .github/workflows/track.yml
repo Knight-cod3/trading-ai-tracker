@@ -2,6 +2,8 @@ name: track-and-publish
 on:
   schedule: [{cron: "*/5 * * * *"}]
   workflow_dispatch:
+    inputs:
+      send_test_alert: {description: "Send a test message to your alert channels", type: boolean, default: false}
   push: {branches: [main]}
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: tracker, cancel-in-progress: false}
@@ -21,8 +23,18 @@ jobs:
           mkdir -p data/live
           for p in eurusd gbpusd usdjpy; do [ -f data/live/${p}_1m_live.csv ] || cp data/seed/${p}_1m_live.csv data/live/; done
       - name: Fetch prices and tick
-        env: {TWELVE_DATA_KEY: "${{ secrets.TWELVE_DATA_KEY }}"}
+        env:
+          TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
         run: |
+          if [ "${{ github.event.inputs.send_test_alert }}" = "true" ]; then python scripts/phase5_test_alert.py; fi
           if python scripts/phase5_active.py; then
             python scripts/phase5_fetch_twelvedata.py
             if python scripts/check_ready.py; then python scripts/phase5_tick.py --data "data/live/{pair}_1m_live.csv"; else echo "History not ready yet."; fi
@@ -37,7 +49,7 @@ jobs:
         if: always()
         run: |
           rm -rf state && mkdir state && echo 4 > state/STATE_VERSION
-          cp -r data state/ ; cp -f forex_phase5_live.db forex_phase5_scores.jsonl forex_phase5_search_log.jsonl phase5_notifications.jsonl phase6_*.jsonl phase6_*.md phase5_dashboard.html state/ 2>/dev/null || true
+          cp -r data state/ ; cp -f forex_phase5_live.db forex_phase5_scores.jsonl forex_phase5_search_log.jsonl phase5_notifications.jsonl phase5_alert_state.json phase6_*.jsonl phase6_*.md phase5_dashboard.html state/ 2>/dev/null || true
           git config user.name tracker; git config user.email tracker@users.noreply.github.com
           git checkout --orphan statetmp; git rm -rf --cached . >/dev/null 2>&1
           git add -f state; git commit -qm "state $(date -u +%FT%TZ)"

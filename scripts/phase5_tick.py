@@ -4,6 +4,7 @@ Scans for new signals (writes shadow predictions), settles finished ones, update
 import sys, os, glob, argparse
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,ROOT)
 from datetime import datetime, timezone
+from forex_phase5.delivery import Pusher
 from forex_phase5 import build_status, render_text, render_html, ShadowRunner, Notifier, load_live, feed_status, render_dashboard
 from forex_phase6 import KillSwitch, format_alert, AlertRefused
 import numpy as np
@@ -15,7 +16,7 @@ for p in ("EURUSD","GBPUSD","USDJPY"):
     paths=sorted(glob.glob(a.data.format(pair=p.lower()))); 
     if not paths: sys.exit(f"no files for {p}")
     bars[p]=load_live(p,paths)
-n=Notifier(os.path.join(ROOT,"phase5_notifications.jsonl")); _live=os.path.join(ROOT,"calendar","events_tier1_live.npy"); EV=np.load(_live if os.path.exists(_live) else os.path.join(ROOT,"calendar","events_tier1_epoch_min.npy"))
+push=Pusher(os.path.join(ROOT,"phase5_alert_state.json")); n=Notifier(os.path.join(ROOT,"phase5_notifications.jsonl"),sinks=[push.sink]); _live=os.path.join(ROOT,"calendar","events_tier1_live.npy"); EV=np.load(_live if os.path.exists(_live) else os.path.join(ROOT,"calendar","events_tier1_epoch_min.npy"))
 ks=KillSwitch(os.path.join(ROOT,"HALT"),os.path.join(ROOT,"phase6_killswitch.jsonl"),drawdown_pips=None)
 R=ShadowRunner(os.path.join(ROOT,a.db),os.path.join(ROOT,a.scores),bars,n,lambda: datetime.now(timezone.utc) if not a.as_of else as_of,EV,killswitch=ks)
 fs=[feed_status(bars[p],as_of) for p in bars]
@@ -25,7 +26,8 @@ why=ks.check(fs)
 if why: n.send("integrity","KILL SWITCH TRIGGERED","; ".join(why))
 made,_,st=R.tick(as_of)
 for pr in made:
-    try: print(format_alert(pr,st.get(pr["rule"])))
+    try:
+        txt_a=format_alert(pr,st.get(pr["rule"])); print(txt_a); (datetime.fromisoformat(pr["timestamp_utc"].replace("Z","+00:00"))>as_of-__import__("datetime").timedelta(minutes=15)) and push.push("signal",f"{pr['instrument']} {pr['rule']} {pr['direction']}",txt_a,key=pr["prediction_id"],tier=pr.get("tier"))
     except AlertRefused as e: n.send("integrity",f"alert refused {pr['prediction_id']}",str(e))
 prob=R.integrity()
 if prob: n.send("integrity","ledger problems",'; '.join(prob))
@@ -34,3 +36,5 @@ cal_end=datetime.fromtimestamp(float(EV.max())*60,tz=timezone.utc)
 S=build_status(R,fs,as_of,EV,ks,os.path.join(ROOT,"forex_phase5_search_log.jsonl"),cal_end)
 txt=render_text(S); open(os.path.join(ROOT,"phase5_status.txt"),"w",encoding="utf-8").write(txt); open(os.path.join(ROOT,"phase5_status.html"),"w",encoding="utf-8").write(render_html(S))
 print(); print(txt)
+if push.enabled and as_of.hour>=12:      # once-a-day proof of life, so silence never means "dead"
+    push.push("heartbeat","Tracker alive: "+S["head"][0],f"{S['head'][2]}\nScored events: {S['scored_total']} ({S['scored_today']} today). Needs you: "+("; ".join(S["needs"]) or "nothing"),key=as_of.strftime("%Y-%m-%d"))
