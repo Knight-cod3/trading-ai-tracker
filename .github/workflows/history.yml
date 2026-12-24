@@ -1,0 +1,39 @@
+name: download-history
+on:
+  workflow_dispatch:
+    inputs:
+      from_year: {description: "First year", default: "2019"}
+      to_year: {description: "Last year", default: "2019"}
+      pairs: {description: "Pairs, comma separated", default: "EURUSD,GBPUSD,USDJPY"}
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: "${{ steps.m.outputs.matrix }}"}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          pairs="${{ github.event.inputs.pairs }}".split(","); a=int("${{ github.event.inputs.from_year }}"); b=int("${{ github.event.inputs.to_year }}")
+          print("matrix="+json.dumps({"include":[{"pair":p.strip(),"year":y} for p in pairs for y in range(a,b+1)]}))
+          PY
+  fetch:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/history_download_dukascopy.py --pair ${{ matrix.pair }} --year ${{ matrix.year }} --budget-min 320
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hist-${{ matrix.pair }}-${{ matrix.year }}
+          path: data/history/
+          retention-days: 30
