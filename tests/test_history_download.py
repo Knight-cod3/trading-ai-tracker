@@ -12,4 +12,4 @@ def test_no_saturdays_and_resume(tmp_path):
     a, f = run("EURUSD", 2018, str(tmp_path), fetch=fetch, pace=0); assert len(f) == 1 and "2018-01-03" in f[0]
     n1 = len(calls); a2, f2 = run("EURUSD", 2018, str(tmp_path), fetch=lambda p, d: [[d.strftime("%Y-%m-%d") + " 00:00"] + ["1.1"] * 8], pace=0)
     assert a2 == 1 and f2 == []                                      # only the failed day is retried
-    rows = gzip.open(tmp_path / "eurusd_2018.csv.gz", "rt").read().splitlines(); assert len(rows) == 1 + 312
+    rows = gzip.open(tmp_path / "eurusd_2018.csv.gz", "rt").read().splitlines(); assert len(rows) == 1 + 313
