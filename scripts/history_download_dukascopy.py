@@ -17,16 +17,19 @@ def run(pair, year, out_dir, fetch=fetch_day, pace=0.25, budget_s=None):
         with gzip.open(path, "rt") as f:
             next(f, None)
             for line in f: done.add(line[:10])
-    failed = []; added = 0; t_end = time.time() + budget_s if budget_s else None; new = not os.path.exists(path)
+    failed = []; added = 0; n_done = 0; t_end = time.time() + budget_s if budget_s else None; new = not os.path.exists(path)
     with gzip.open(path, "at", newline="") as f:
         w = csv.writer(f)
         if new: w.writerow(COLUMNS)
         for d in days_of_year(year):
             if d.isoformat() in done: continue
             if t_end and time.time() > t_end: failed.append(d.isoformat() + " (time budget)"); continue
+            t0 = time.time()
             try:
-                rows = fetch(pair, datetime(d.year, d.month, d.day)); w.writerows(rows); added += len(rows)
+                rows = fetch(pair, datetime(d.year, d.month, d.day)); w.writerows(rows); added += len(rows); f.flush()
             except Exception as e: failed.append(f"{d.isoformat()} {type(e).__name__}")
+            n_done += 1
+            if n_done % 10 == 0 or time.time() - t0 > 20: print(f"{d} done={n_done} failed={len(failed)} last_day_secs={time.time()-t0:.1f}", flush=True)
             time.sleep(pace)
     open(failed_path, "w").write("\n".join(failed) + ("\n" if failed else ""))
     return added, failed
