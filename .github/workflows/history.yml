@@ -5,6 +5,7 @@ on:
       from_year: {description: "First year", default: "2019"}
       to_year: {description: "Last year", default: "2019"}
       pairs: {description: "Pairs, comma separated", default: "EURUSD,GBPUSD,USDJPY"}
+      budget_min: {description: "Stop after this many minutes", default: "320"}
 permissions: {contents: read}
 jobs:
   plan:
@@ -31,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install numpy pandas scipy scikit-learn tzdata
-      - run: python scripts/history_download_dukascopy.py --pair ${{ matrix.pair }} --year ${{ matrix.year }} --budget-min 320
+      - run: python scripts/history_download_dukascopy.py --pair ${{ matrix.pair }} --year ${{ matrix.year }} --budget-min ${{ github.event.inputs.budget_min || 320 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
