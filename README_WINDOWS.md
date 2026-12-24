@@ -34,3 +34,6 @@ Research tracking only. It never trades and gives no trade recommendations. Live
 
 ## Status report ("weather report")
 Every tick writes a plain-English status: `phase5_status.txt` and `phase5_status.html` (double-click `windows\status.bat` to read it). It says whether the tracker is WATCHING, WAITING, QUIET, BLIND or HALTED and why, what it is waiting on, progress toward evidence, the next news event and what needs you. It is also the top of the dashboard and its own page on the GitHub site.
+
+## Downloading history (for the replication test)
+`windows\download_history.bat 2015 2019` downloads Dukascopy minute data for those years to `data\history` (about 313 days per pair-year; resumable; failed days are listed in `*.failed.txt` and retried on the next run). Dukascopy throttles cloud servers heavily (a test on GitHub got about 2 days per 12 minutes), so run this on your home connection. Try one year first and time it.
