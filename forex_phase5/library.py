@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np, pandas as pd
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone, date
+from zoneinfo import ZoneInfo
 from forex_study import models10 as M10, models11 as M11, trend_pullback as tp
 from forex_study.bars import Bars
 from forex_study.sim import PIP, local_to_utc_minute
@@ -39,6 +40,7 @@ LIB = {r.id: r for r in [
     _r("F9_D1_away", "F9", "Asian window: move away from the nearest prior-day high/low", "control", 0.50, 240),
     _r("F9_H4_away", "F9", "Asian window: move away from the nearest H4 swing level", "control", 0.50, 240),
     _r("F8_trend_pullback_1R", "F8", "Scaled H4/H1/M15 trend-pullback: +1R before -1R", "control", 0.50, 480, True),
+    _r("generic_reversal", "F17", "Reversal after a >=1.5x typical 30-min move, any NY hour (30m hold)", "control", 0.50, 30),   # appended LAST so existing T-ids do not shift
 ]}
 # control hypotheses (retired ids cannot predict; control tracking gets its own ids). Tested n and results are from the research ledger.
 CONTROL_HYP = {rid: f"T-{i+1:03d}" for i, rid in enumerate(r for r in LIB if LIB[r].tier in ("control", "unstable"))}
@@ -102,6 +104,29 @@ def detect_fix_family(bars, as_of, days_back):
         if decision_time_1500(d) <= as_of:
             s = reversal_1500_signal(v, d)
             if s: out.append(sig("reversal_1500", bars.pair, s["decision_utc"], s["direction"], s["index"], s["ref"], dict(kind="open_gap", start=s["index"], h=30, min_abs=1e-9), pre_move_pips=s["pre_move_pips"]))
+    return out
+
+def detect_generic_reversal(bars, as_of, days_back):
+    """Family 17 rule at every NY hour mark: move over prior 30 min >= 1.5x mean |same move| at this hour over the prior 40 weekdays (>=20 valid); call the reversal. Same logic as scripts/run_family17.py."""
+    out = []; v = BarsView(bars, as_of); NYZ = ZoneInfo("America/New_York")
+    for d in _days(as_of, days_back):
+        for h in range(24):
+            u = datetime(d.year, d.month, d.day, h, 0, tzinfo=NYZ).astimezone(timezone.utc)
+            if u.astimezone(NYZ).hour != h: continue
+            if u > as_of or d.weekday() >= 5 or not _is_open_ny(u): continue
+            i = bars.index_of(u)
+            if i < 3000: continue
+            try: x1, x0 = v.open(i), v.open(i - 30)
+            except Exception: continue
+            if np.isnan(x1) or np.isnan(x0): continue
+            mv = x1 - x0; hist = []; dd = d
+            while len(hist) < 40 and (d - dd).days < 120:
+                dd -= timedelta(days=1)
+                if dd.weekday() >= 5: continue
+                uu = datetime(dd.year, dd.month, dd.day, h, 0, tzinfo=NYZ).astimezone(timezone.utc); j = bars.index_of(uu)
+                if j >= 30 and j < len(v._o) and not np.isnan(v._o[j]) and not np.isnan(v._o[j - 30]): hist.append(abs(v._o[j] - v._o[j - 30]))
+            if len(hist) < 20 or abs(mv) < 1.5 * float(np.mean(hist)) or mv == 0: continue
+            out.append(sig("generic_reversal", bars.pair, u, "down" if mv > 0 else "up", i, x1, dict(kind="open_gap", start=i, h=30, min_abs=1e-9), pre_move_pips=float(mv)))
     return out
 
 def detect_windows(bars, as_of, days_back, tb, lo):
@@ -219,6 +244,7 @@ def detect_all(bars: dict, as_of: datetime, EV, days_back=3, only=None):
     for pair, b in bars.items():
         tb, lo = tail(b, as_of)
         res += detect_fix_family(b, as_of, days_back)
+        res += detect_generic_reversal(b, as_of, days_back)
         res += detect_windows(b, as_of, days_back, tb, lo)
         res += detect_m15(b, as_of, days_back, tb, lo, EV)
     return [s for s in res if only is None or s["rule"] in only]

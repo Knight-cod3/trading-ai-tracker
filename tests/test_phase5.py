@@ -91,7 +91,7 @@ def test_feed_stale_only_when_market_open():
 
 
 def test_library_is_complete_and_controls_have_own_hypotheses():
-    assert len(LIB) == 16 and {r.tier for r in LIB.values()} == {"promising", "unstable", "control"}
+    assert len(LIB) == 17 and {r.tier for r in LIB.values()} == {"promising", "unstable", "control"}
     ids = [r.hyp_id for r in LIB.values()]; assert len(set(ids)) == len(ids)
     assert all(h.startswith("T-") for h in CONTROL_HYP.values()) and "fix_reversal" not in CONTROL_HYP
 
@@ -126,3 +126,12 @@ def test_multiple_testing_flag(tmp_path):
     add("fix_reversal", [1] * 130 + [0] * 70, 1); add("reversal_1500", [1] * 52 + [0] * 48, 2); add("fix15", [1] * 100 + [0] * 100, 3)
     st = R.standings(); assert st["fix_reversal"]["flag"] is True and st["reversal_1500"]["flag"] is False and st["fix15"]["flag"] is False
     assert st["fix_reversal"]["mean_net"] == 0.5
+
+def test_generic_reversal_fires_after_a_large_move_and_calls_the_reversal():
+    from forex_phase5.library import detect_generic_reversal
+    start = datetime(2026, 11, 2, tzinfo=timezone.utc); spike = datetime(2026, 12, 10, 14, 45, tzinfo=timezone.utc)   # 09:45 NY on Thu 10 Dec
+    k0 = int((spike - start).total_seconds() // 60)
+    b = make_bars(start=start, minutes=60 * 24 * 40, fn=lambda k: 1.1000 + (0.0010 if k >= k0 else 0.0) + (0.0001 if k % 2 else 0))
+    as_of = datetime(2026, 12, 10, 16, tzinfo=timezone.utc)
+    out = [s for s in detect_generic_reversal(b, as_of, 1) if s["decision_utc"] == datetime(2026, 12, 10, 15, 0, tzinfo=timezone.utc)]
+    assert len(out) == 1 and out[0]["direction"] == "down" and out[0]["horizon"] == 30
