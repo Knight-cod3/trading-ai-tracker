@@ -37,3 +37,5 @@ P5-discovery-history,Discovery lane history scan (357 probes: window x pair x fe
 15-N7,Post-news continuation (+5 min -> +35 min),2020-26 screen,hit rate,"50.6%, n=3,660, p=0.30",failed
 16-R1,London 4 PM fix reversal replication (H-002 v2),2003-2019 EURUSD/GBPUSD/USDJPY (never used before),hit rate,"54.7%, n=9,513, p<0.0001, 3/3 pairs, 16/16 years above 50%, gross +0.45 pip",PASSED (placebo at London 18:00 gave 56.8%: not fix-specific)
 16-R2,15:00 NY reversal replication (H-014),2003-2019 EURUSD/GBPUSD/USDJPY (never used before),hit rate,"58.3%, n=2,610, p<0.0001, 3/3 pairs, 16/16 years above 50%, gross +1.15 pip",PASSED (placebos at 13:00 and 16:00 NY gave 57.9% and 56.8%: not 15:00-specific)
+17-T1,Generic 30-min reversal after large moves all NY hours,2003-2019 mid EURUSD/GBPUSD/USDJPY,hit rate,"55.5%, n=63,499, p<0.0001, 3/3 pairs, gross +0.34 pip",PASSED
+17-T2,Same rule with real bid/ask,2020-2026-12-11,hit rate and net pips,"52.8% n=26,471 but net -0.52 pip (spread cost 0.76)",FAILED (no after-cost edge)
