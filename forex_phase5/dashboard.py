@@ -17,6 +17,26 @@ TIERS = [("promising", "Promising (passed a pre-registered test)", "Claimed hit 
          ("unstable", "Unstable (passed, then faded)", "Tracked to see whether the fade continues."),
          ("control", "Controls (failed their test; no edge claimed)", "These should sit near 50%. A control that looks good after the correction is a lead to pre-register, not a result.")]
 
+REACH = (10, 25, 50)
+def reach_stats(rows):
+    """Per rule, official scored events only: share whose called-direction move (mid, gross pips) ended at least 10/25/50 pips with the call, and the same against it."""
+    out = {}
+    for r in rows:
+        g = r.get("gross_pips")
+        if not r.get("official") or g is None or r.get("hit") is None: continue
+        o = out.setdefault(r["rule"], []); o.append(float(g))
+    return {k: dict(n=len(v), **{f"for{t}": sum(1 for x in v if x >= t) / len(v) for t in REACH}, **{f"against{t}": sum(1 for x in v if x <= -t) / len(v) for t in REACH}) for k, v in out.items()}
+
+def reach_table(rows, st):
+    rs = reach_stats(rows)
+    h = ["<h2>Pip reach: how far the called direction went</h2><div class=mut>Goal tiers: 10 / 25 / 50 pips or more by the end of the call's horizon (official events only; mid prices). 'With' = moved that far the way we called; 'against' = moved that far the other way.</div><div class=card><table><tr><th>Rule<th>Events<th>With 10+<th>With 25+<th>With 50+<th>Against 10+<th>Against 25+<th>Against 50+</tr>"]
+    for k, v in sorted(rs.items(), key=lambda kv: -kv[1]["n"]):
+        label = st.get(k, {}).get("label", k)
+        h.append(f"<tr><td>{_e(label)}<td>{v['n']}" + "".join(f"<td>{_pct(v[f'for{t}'])}" for t in REACH) + "".join(f"<td>{_pct(v[f'against{t}'])}" for t in REACH) + "</tr>")
+    if not rs: h.append("<tr><td colspan=8 class=mut>No official scored events yet.</tr>")
+    h.append("</table></div><div class=note>The 30-minute rules rarely move 25 or 50 pips by design; the window rules are the ones to read here. Base rates for any window are in results/base_rates_10_25_50.md.</div>")
+    return "".join(h)
+
 def render_dashboard(runner, feed_status, as_of: datetime, is_replay=False, history_events_per_year=None, path="phase5_dashboard.html", calendar_end=None):
     st = runner.standings(); rows = runner.scores.rows(); integ = runner.integrity(); notes = runner.n.recent(12); nr = len(st)
     h = []; a = h.append
@@ -41,6 +61,7 @@ def render_dashboard(runner, feed_status, as_of: datetime, is_replay=False, hist
             fm = lambda x: "–" if x is None else f"{x:+.2f}"
             a(f"<tr><td>{_e(v['label'])}<td>{_e(v['family'])}<td>{v['n']}<td>{_pct(v['rate'])}<td>{ci}<td>{_pct(v['claimed'])}<td>{qtxt}<td>{fm(v['mean_gross'])}<td>{fm(v['mean_net'])}<td class={stat[0]}>{stat[1]}</tr>")
         a("</table></div>")
+    a(reach_table(rows, st))
     a("<h2>Recent scored signals</h2><div class=card><table><tr><th>Decision (UTC)<th>Rule<th>Pair<th>Call<th>Moved (pips)<th>Result<th>Official</tr>")
     for r in rows[-12:][::-1]: a(f"<tr><td>{_e(r['decision_utc'])}<td>{_e(r['rule'])}<td>{_e(r['pair'])}<td>{_e(r['direction'])}<td>{_e(r['fw_pips'])}<td>{'hit' if r['hit']==1 else 'miss' if r['hit']==0 else 'no scored move'}<td>{'yes' if r['official'] else 'no'}</tr>")
     if not rows: a("<tr><td colspan=7 class=mut>No scored signals yet.</tr>")

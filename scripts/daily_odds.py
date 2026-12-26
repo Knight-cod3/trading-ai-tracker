@@ -31,6 +31,12 @@ else:
     S=S.round(2); lines.append("| Window | Pair | Forecast | Chance bigger than usual | Typical range (pips) | Up 20+ | Down 20+ | Inside ±20 |"); lines.append("|---|---|---|---|---|---|---|---|")
     for r in S.itertuples(): lines.append(f"| {r.window} | {r.pair} | {r.forecast} | {r.p_bigger_than_usual:.0%} | {r.typical_range_pips} | {r.up20_frozen:.0%} / {r.up20_recent:.0%} | {r.down20_frozen:.0%} / {r.down20_recent:.0%} | {r.inside_frozen:.0%} / {r.inside_recent:.0%} |")
     lines+=["","Odds columns show 'long-run table (2022 to mid-2025) / recent period (Jul 2025 to Dec 2026)'. In the recent period big moves were rarer than the long-run table says (about 10 points more days stayed inside ±20 pips), so treat the recent column as the better guide and the forecast tier as a relative signal."]
+br=ROOT+"/results/base_rates_10_25_50.csv"
+if os.path.exists(br):
+    B=pd.read_csv(br); B=B[B.period=="2020-2026"]
+    lines+=["","## Pip-reach base rates (goal tiers 10 / 25 / 50 pips), 2020 to Dec 2026, either direction","","How often the window ends 10+/25+/50+ pips from its start ('end'), and how often price got that far at any point ('touch'). No direction claim.","","| Window | Pair | End 10+ | End 25+ | End 50+ | Touch 10+ | Touch 25+ | Touch 50+ |","|---|---|---|---|---|---|---|---|"]
+    for r in B.itertuples(): lines.append(f"| {r.window} | {r.pair} | {r.net10:.0%} | {r.net25:.0%} | {r.net50:.0%} | {r.touch10:.0%} | {r.touch25:.0%} | {r.touch50:.0%} |")
+    lines.append("By volatility regime (quiet/normal/busy by the prior 20 days): results/base_rates_10_25_50.md. A BIG forecast should line up with the 'busy' rows.")
 lines+=["","## Reversal tilt (small, not a forecast of direction for the window)","- London 4 PM fix (11:00 NY, except 12:00 NY for a few weeks each March and late Oct-early Nov when US and UK clocks differ; fix_tilt_now.py gives the exact time): if price has moved 3+ pips in the 15-30 minutes before the fix, the next 15-30 minutes reverse that move about 53% of the time (2020-2026, all three pairs; a 15-minute version scored 53.2% on 2024-2026, but 2025 alone was 46%). Larger pre-fix moves (6+ pips) lean 54-55%.","- Other times of day: after an unusually large 30-minute move the reversal rate was 54% in 2020-23 and only 51% in 2024-26, so no tilt is shown.","- This is a small tilt, not a signal on its own. Not yet confirmed on data after 11 Dec 2026; run fix_reversal_forward_check.py once new data exists."]
 txt="\n".join(lines); print(txt)
 if a.out: open(a.out,"w").write(txt+"\n")

@@ -135,3 +135,8 @@ def test_generic_reversal_fires_after_a_large_move_and_calls_the_reversal():
     as_of = datetime(2026, 12, 10, 16, tzinfo=timezone.utc)
     out = [s for s in detect_generic_reversal(b, as_of, 1) if s["decision_utc"] == datetime(2026, 12, 10, 15, 0, tzinfo=timezone.utc)]
     assert len(out) == 1 and out[0]["direction"] == "down" and out[0]["horizon"] == 30
+
+def test_reach_stats_counts_official_scored_events_only():
+    from forex_phase5.dashboard import reach_stats
+    rows = [dict(rule="a", official=True, hit=1, gross_pips=12.0), dict(rule="a", official=True, hit=0, gross_pips=-30.0), dict(rule="a", official=False, hit=1, gross_pips=60.0), dict(rule="a", official=True, hit=None, gross_pips=0.0)]
+    r = reach_stats(rows)["a"]; assert r["n"] == 2 and r["for10"] == 0.5 and r["for25"] == 0 and r["against25"] == 0.5 and r["against50"] == 0
