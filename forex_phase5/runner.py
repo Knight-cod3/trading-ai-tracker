@@ -107,10 +107,15 @@ class ShadowRunner:
             out[name] = dict(label=r.label, tier=r.tier, family=r.family, n=n, hits=k, rate=(k / n if n else None), ci=(lo, hi), claimed=r.claimed, p=binom_p_greater(k, n), ph=page_hinkley(h, r.claimed) if r.tier == "promising" else dict(alarm=False, n=n, stat=0.0, first_alarm_index=None),
                              sprt=sprt(h, 0.55 if r.tier == "promising" else 0.55), mean_gross=float(np.mean(gross)) if gross else None, mean_net=float(np.mean(nets)) if nets else None, n_net=len(nets),
                              unofficial=sum(1 for x in rows if x["rule"] == name and not x["official"]))
-        names = [k for k, v in out.items() if v["n"] >= 30]
-        if names:
-            q = bh_qvalues(np.array([out[k]["p"] for k in names]))
-            for k, qq in zip(names, q): out[k]["q"] = float(qq)
+        # Pre-declared 27 Dec 2026 (preregistration/tracker_groups_v1.0.md): rules are corrected within their own group, never across both.
+        for k, v in out.items(): v["group"] = "confirmatory" if v["tier"] == "promising" else "exploratory"
+        for grp in ("confirmatory", "exploratory"):
+            names = [k for k, v in out.items() if v["group"] == grp and v["n"] >= 30]
+            if names:
+                q = bh_qvalues(np.array([out[k]["p"] for k in names]))
+                for k, qq in zip(names, q): out[k]["q"] = float(qq)
+            for k in out:
+                if out[k]["group"] == grp: out[k]["group_size"] = sum(1 for x in out.values() if x["group"] == grp)
         for k, v in out.items():
             v.setdefault("q", None); v["flag"] = bool(v["q"] is not None and v["q"] < 0.05 and v["n"] >= 100 and v["rate"] > 0.5)
         return out
@@ -125,7 +130,7 @@ class ShadowRunner:
             k2 = f"flag:{name}"
             if s["flag"] and not self._seen(k2):
                 extra = " This is a CONTROL rule: treat as a lead to pre-register, not a result." if s["tier"] != "promising" else ""
-                self.n.send("evidence", f"{s['label']}: hit rate {s['rate']:.1%} is above 50% after correcting for {len(st)} tracked rules", f"n={s['n']}, q={s['q']:.3f}.{extra}", rule=name, key=k2)
+                self.n.send("evidence", f"{s['label']}: hit rate {s['rate']:.1%} is above 50% after correcting for the {s["group_size"]} rules in its group ({s["group"]})", f"n={s['n']}, q={s['q']:.3f}.{extra}", rule=name, key=k2)
         return made, done, st
 
     def _seen(self, key): return any(n.get("key") == key for n in self.n.recent(100000))

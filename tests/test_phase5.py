@@ -144,3 +144,9 @@ def test_reach_stats_counts_official_scored_events_only():
 def test_reach_tiers_include_five_pips():
     from forex_phase5.dashboard import reach_stats, REACH
     assert REACH == (5, 10, 25, 50); r = reach_stats([dict(rule="a", official=True, hit=1, gross_pips=6.0)])["a"]; assert r["for5"] == 1.0 and r["for10"] == 0.0
+
+def test_evidence_correction_is_within_group(tmp_path):
+    b = make_bars(); clk = [datetime(2026, 12, 16, 12, tzinfo=timezone.utc)]; R = _runner(tmp_path, b, clk, start=date(2026, 12, 14), only=None)
+    st = R.standings(); assert len(st) == 17
+    assert {v["group"] for k, v in st.items() if v["tier"] == "promising"} == {"confirmatory"} and {v["group"] for k, v in st.items() if v["tier"] != "promising"} == {"exploratory"}
+    assert st["fix_reversal"]["group_size"] == 2 and st["generic_reversal"]["group_size"] == 15

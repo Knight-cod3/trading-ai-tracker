@@ -49,7 +49,7 @@ def render_dashboard(runner, feed_status, as_of: datetime, is_replay=False, hist
     a("<h2>Feed</h2><div class=card><table><tr><th>Pair<th>Last bar (UTC)<th>Lag (min)<th>Market<th>Status</tr>")
     for f in feed_status: a(f"<tr><td>{_e(f['pair'])}<td>{_e(f['last_bar_utc'])}<td>{_e(f['lag_min'])}<td>{'open' if f['market_open'] else 'closed'}<td class={'bad' if f['stale'] else 'ok'}>{'STALE' if f['stale'] else 'ok'}</tr>")
     a("</table></div>")
-    a(f"<div class='note'>Early-evidence flag = hit rate above 50% with a Benjamini-Hochberg q-value below 0.05 across all {nr} rules, at least 100 scored events. Mean pips are per trade at executable bid/ask with zero markup (net) and at mid prices (gross).</div>")
+    a(f"<div class='note'>Early-evidence flag = hit rate above 50% with a Benjamini-Hochberg q-value below 0.05 within the rule's own group (confirmatory = passed a pre-registered test; exploratory = controls and new leads), at least 100 scored events. Mean pips are per trade at executable bid/ask with zero markup (net) and at mid prices (gross).</div>")
     for tier, title, note in TIERS:
         items = [(k, v) for k, v in st.items() if v["tier"] == tier]
         if not items: continue
