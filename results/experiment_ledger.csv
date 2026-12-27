@@ -41,3 +41,5 @@ P5-discovery-history,Discovery lane history scan (357 probes: window x pair x fe
 17-T2,Same rule with real bid/ask,2020-2026-12-11,hit rate and net pips,"52.8% n=26,471 but net -0.52 pip (spread cost 0.76)",FAILED (no after-cost edge)
 18-T1,Pre-window 30-min move -> reversal over whole window (4 windows),2003-2019 mid,hit rate,"52.9%, n=8,876, p<0.0001, 3/3 pairs, gross +1.0 pip",PASSED (small; London close 49.2%)
 18-T2,Same rule,2020-2026-12-11 real bid/ask,hit rate,"50.6%, n=3,603, p=0.26, 2/3 pairs; net -0.54 pip",FAILED (edge gone in recent data)
+19-T1,Time-of-day sweep: 3 window strategies x 24 NY start hours (120 min),2003-2019 mid,hit rate Bonferroni 0.05/72,"3 of 72 cells passed, all S2 move-away-from-prior-day-high/low at 11:00, 17:00, 21:00 NY (52.3-53.0%)",3 PASSED
+19-T2,Confirmation of passed cells,2020-2026-12-11,hit rate,"21:00 NY 53.3% 3/3 pairs PASS; 17:00 NY 54.1% 2/3 pairs PASS; 11:00 NY 49.7% FAIL",2 PASSED 1 FAILED (small moves; 25-pip reach 3-6%)

@@ -1,4 +1,4 @@
-"""Base rates of window moves reaching 10 / 25 / 50 pips (descriptive, no direction claim). Writes results/base_rates_10_25_50.csv and .md.
+"""Base rates of window moves reaching 5 / 10 / 25 / 50 pips (descriptive, no direction claim). Writes results/base_rates_10_25_50.csv and .md.
 net = |mid close at window end - mid open at start|; touch = max(|high - open|, |low - open|) at any minute inside the window (either side).
 Regime = tercile of the prior 20 weekdays' mean |net| for the same window and pair."""
 import sys, os, glob, warnings, numpy as np, pandas as pd
@@ -44,7 +44,7 @@ def period(p, y0, y1, d1):
             rows.append(dict(pair=p, window=wn, year=days[k].year, net=r[0], touch=r[1], prior=float(hist.mean()) if len(hist) >= 10 else np.nan))
     return pd.DataFrame(rows)
 def table(df, keys):
-    g = df.groupby(keys); o = g.agg(n=("net", "size"), **{f"net{k}": ("net", lambda x, k=k: (x >= k).mean()) for k in (10, 25, 50)}, **{f"touch{k}": ("touch", lambda x, k=k: (x >= k).mean()) for k in (10, 25, 50)}).reset_index()
+    g = df.groupby(keys); o = g.agg(n=("net", "size"), **{f"net{k}": ("net", lambda x, k=k: (x >= k).mean()) for k in (5, 10, 25, 50)}, **{f"touch{k}": ("touch", lambda x, k=k: (x >= k).mean()) for k in (5, 10, 25, 50)}).reset_index()
     return o.round(3)
 out = []
 for lab, y0, y1, d1 in (("2003-2019", 2003, 2019, date(2019, 12, 31)), ("2020-2026", 2020, 2026, date(2026, 12, 11))):
@@ -56,6 +56,6 @@ def md(t, cols):
     s = "| " + " | ".join(cols) + " |\n|" + "---|" * len(cols) + "\n"
     for r in t.itertuples(index=False): s += "| " + " | ".join((f"{v:.0%}" if isinstance(v, float) else str(v)) for v in r) + " |\n"
     return s
-hdr = ["period", "window", "pair", "n", "net 10+", "net 25+", "net 50+", "touch 10+", "touch 25+", "touch 50+"]
-open(ROOT + "/results/base_rates_10_25_50.md", "w").write("# How often a window moves 10 / 25 / 50 pips (either direction, no direction claim)\n\nnet = start-to-end move of the window; touch = furthest the price got from the start at any minute (either side). Descriptive; mid prices.\n\n" + md(T, hdr) + "\n## By volatility regime (prior 20 weekdays' mean net move, terciles)\n\n" + md(R, ["period", "window", "regime", "n", "net 10+", "net 25+", "net 50+", "touch 10+", "touch 25+", "touch 50+"]))
+hdr = ["period", "window", "pair", "n", "net 5+", "net 10+", "net 25+", "net 50+", "touch 5+", "touch 10+", "touch 25+", "touch 50+"]
+open(ROOT + "/results/base_rates_10_25_50.md", "w").write("# How often a window moves 5 / 10 / 25 / 50 pips (either direction, no direction claim)\n\nnet = start-to-end move of the window; touch = furthest the price got from the start at any minute (either side). Descriptive; mid prices.\n\n" + md(T, hdr) + "\n## By volatility regime (prior 20 weekdays' mean net move, terciles)\n\n" + md(R, ["period", "window", "regime", "n", "net 5+", "net 10+", "net 25+", "net 50+", "touch 5+", "touch 10+", "touch 25+", "touch 50+"]))
 print(open(ROOT + "/results/base_rates_10_25_50.md").read())
