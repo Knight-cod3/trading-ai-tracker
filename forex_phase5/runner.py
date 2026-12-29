@@ -84,8 +84,11 @@ class ShadowRunner:
         for row in rows:
             p = json.loads(row["content_json"]); ts = datetime.fromisoformat(p["timestamp_utc"].replace("Z", "+00:00"))
             if as_of < ts + timedelta(minutes=p["horizon_minutes"] + 1): continue
-            b = self.bars[p["instrument"]]; pip = PIP[p["instrument"]]; i = p["bar_index"]
-            try: sc = score_signal(b, dict(direction=p["direction"], score=p["score"], index=i), as_of)
+            b = self.bars[p["instrument"]]; pip = PIP[p["instrument"]]
+            i = b.index_of(ts)   # the stored bar_index is relative to the array that existed when the call was made; the live array slides forward every run, so re-anchor by the decision time
+            if i < 0: continue
+            shift = i - p["bar_index"]; spec = {k: (v + shift if k in ("start", "end", "index") and isinstance(v, (int, float)) else v) for k, v in p["score"].items()}
+            try: sc = score_signal(b, dict(direction=p["direction"], score=spec, index=i), as_of)
             except Exception as e: self.n.send("integrity", f"cannot score {p['prediction_id']}", repr(e)); continue
             if sc is None: continue
             H = p["horizon_minutes"]; a = b.a; sl = slice(i, i + H)

@@ -150,3 +150,12 @@ def test_evidence_correction_is_within_group(tmp_path):
     st = R.standings(); assert len(st) == 17
     assert {v["group"] for k, v in st.items() if v["tier"] == "promising"} == {"confirmatory"} and {v["group"] for k, v in st.items() if v["tier"] != "promising"} == {"exploratory"}
     assert st["fix_reversal"]["group_size"] == 2 and st["generic_reversal"]["group_size"] == 15
+
+def test_settle_survives_the_live_array_sliding_forward(tmp_path):
+    """The live bars keep only the last 130 days, so the array start moves every run. A call made earlier must still be scored on its own minutes."""
+    from forex_study.bars import Bars
+    b, u, i = bars_with_fix_move(-5.0); clk = [u + timedelta(seconds=5)]; R = _runner(tmp_path, b, clk)
+    assert len(R.scan(clk[0])) == 1
+    shift = 120; b2 = Bars(b.pair, b.t0 + shift, {k: v[shift:] for k, v in b.a.items()}); R.bars["EURUSD"] = b2
+    clk[0] = u + timedelta(minutes=33); done = R.settle(clk[0])
+    assert len(done) == 1 and done[0]["hit"] == 1 and done[0]["official"] is True and R.integrity() == []
