@@ -19,7 +19,7 @@ def work(p):
     except Exception as e: return dict(pair=p, status="FAIL", issues=[f"live file unreadable: {e}"], note="")
     return compare(p, rows, live, ds, de)
 with ThreadPoolExecutor(3) as ex: results = list(ex.map(work, INSTRUMENTS))
-md = render(str(day), results); jp = os.path.join(a.out, f"report_{day}.json")
+md = render(str(day), results); print(json.dumps([{k: v for k, v in r.items() if k in ('pair', 'mean_abs_diff_by_shift', 'mean_abs_diff_close_by_shift', 'return_correlation_by_shift')} for r in results])); jp = os.path.join(a.out, f"report_{day}.json")
 json.dump(dict(day=str(day), results=results), open(jp, "w"), indent=1); open(os.path.join(a.out, f"report_{day}.md"), "w").write(md); print(md)
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(md)
 bad = [r for r in results if r["status"] in ("WARN", "FAIL")]

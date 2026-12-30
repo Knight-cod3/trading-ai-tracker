@@ -20,12 +20,18 @@ def compare(pair, duka_rows, live_df, day_start, day_end, cols=("time", "bid_o",
     cov = len(both) / len(D); diff = (L.loc[both, "mid_o"] - D.loc[both, "mid_o"]) / pip; adiff = diff.abs()
     # Timestamp alignment: does shifting the live minutes by -2..+2 line them up better with Dukascopy? (closes of consecutive minutes, in pips)
     best_shift, best_err = 0, None; errs = {}; after = {}
-    for sh in (-2, -1, 0, 1, 2):
+    for sh in (-4, -3, -2, -1, 0, 1, 2):
         s_ = L["mid_o"].copy(); s_.index = s_.index + pd.Timedelta(minutes=sh); j = D.index.intersection(s_.index)
         if len(j) < 60: continue
         e_ = (s_.loc[j] - D.loc[j, "mid_o"]).abs() / pip; err = float(e_.mean()); errs[sh] = round(err, 3); after[sh] = (round(float(e_.median()), 3), round(float(e_.quantile(0.95)), 3))
         if best_err is None or err < best_err - 1e-9: best_shift, best_err = sh, err
-    out = dict(pair=pair, minutes_dukascopy=int(len(D)), minutes_live=int(len(L)), coverage=round(cov, 4), missing_in_live=int(len(missing)), extra_in_live=int(len(extra)),
+    errs_c = {}; corr = {}
+    for sh in (-4, -3, -2, -1, 0, 1, 2):
+        s_ = L["mid_c"].copy(); s_.index = s_.index + pd.Timedelta(minutes=sh); j = D.index.intersection(s_.index)
+        if len(j) >= 60: errs_c[sh] = round(float(((s_.loc[j] - D.loc[j, "mid_c"]).abs() / pip).mean()), 3)
+        r1 = L["mid_c"].diff().copy(); r1.index = r1.index + pd.Timedelta(minutes=sh); r2 = D["mid_c"].diff(); j2 = r2.index.intersection(r1.index)
+        if len(j2) >= 60: corr[sh] = round(float(np.corrcoef(r1.loc[j2].fillna(0), r2.loc[j2].fillna(0))[0, 1]), 3)
+    out = dict(pair=pair, mean_abs_diff_close_by_shift=errs_c, return_correlation_by_shift=corr, minutes_dukascopy=int(len(D)), minutes_live=int(len(L)), coverage=round(cov, 4), missing_in_live=int(len(missing)), extra_in_live=int(len(extra)),
                median_abs_diff_pips=round(float(adiff.median()), 3), p95_abs_diff_pips=round(float(adiff.quantile(0.95)), 3), max_abs_diff_pips=round(float(adiff.max()), 3),
                mean_signed_diff_pips=round(float(diff.mean()), 3), best_time_shift_min=int(best_shift), mean_abs_diff_by_shift=errs, median_p95_at_best_shift=after.get(best_shift))
     issues = []
