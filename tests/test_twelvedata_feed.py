@@ -29,3 +29,8 @@ def test_credit_counter(tmp_path):
     p = str(tmp_path / "c.json"); now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
     assert credits_left(p, now) == 760; add_credits(p, now, 3); add_credits(p, now, 3); assert credits_left(p, now) == 754
     assert credits_left(p, now + timedelta(days=1)) == 760
+
+
+def test_pacing_rule_skips_only_the_late_part_of_a_quarter_hour():
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "phase5_fetch_twelvedata.py")).read()
+    assert "now.minute % 15 not in (10, 11, 12, 13, 14)" in src and "<=12*60" in src

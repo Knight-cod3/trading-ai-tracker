@@ -8,6 +8,13 @@ from forex_phase5.live_feed import append_csv, last_time
 key=os.environ.get("TWELVE_DATA_KEY")
 if not key: print("TWELVE_DATA_KEY is not set"); sys.exit(0)
 D=os.path.join(ROOT,"data","live"); os.makedirs(D,exist_ok=True); cf=os.path.join(D,"credits.json"); now=datetime.now(timezone.utc).replace(second=0,microsecond=0)
+# Credit pacing (30 Dec 2026): the 5-minute timer would use ~860 credits a day against the free 800. Decisions sit on quarter-hours, so skip the fetch
+# during minutes 10-14 of each quarter hour, unless the newest bar is already more than 12 minutes old. That cuts use by about a third.
+def _paced_skip():
+    if now.minute % 15 not in (10, 11, 12, 13, 14): return False
+    ts=[last_time(os.path.join(D,f"{q.lower()}_1m_live.csv")) for q in SYMBOLS]
+    return all(t is not None and (now-t).total_seconds()<=12*60 for t in ts)
+if _paced_skip(): print("pacing: skipped this run to save daily credits"); sys.exit(0)
 for p in SYMBOLS:
     path=os.path.join(D,f"{p.lower()}_1m_live.csv"); lt=last_time(path); start=(lt+timedelta(minutes=1)) if lt else now-timedelta(days=30)
     need=max(1,int((now-start).total_seconds()//60//4800)+1)
