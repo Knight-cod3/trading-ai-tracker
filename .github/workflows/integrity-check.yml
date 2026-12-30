@@ -1,0 +1,32 @@
+name: nightly-price-check
+on:
+  schedule: [{cron: "40 6 * * *"}]
+  workflow_dispatch:
+    inputs:
+      day: {description: "UTC day to check, YYYY-MM-DD (default: yesterday)", required: false, default: ""}
+permissions: {contents: read}
+concurrency: {group: integrity, cancel-in-progress: false}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install numpy pandas tzdata
+      - name: Read the live prices from the tracker's state branch (read-only)
+        run: |
+          git fetch origin state
+          git checkout origin/state -- state
+          mkdir -p data/live && cp state/data/live/*_1m_live.csv data/live/
+      - name: Compare with Dukascopy
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python scripts/integrity_check_dukascopy.py ${{ github.event.inputs.day && format('--day {0}', github.event.inputs.day) || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: price-check, path: integrity/}
