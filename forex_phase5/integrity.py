@@ -19,22 +19,21 @@ def compare(pair, duka_rows, live_df, day_start, day_end, cols=("time", "bid_o",
     both = D.index.intersection(L.index); missing = D.index.difference(L.index); extra = L.index.difference(D.index)
     cov = len(both) / len(D); diff = (L.loc[both, "mid_o"] - D.loc[both, "mid_o"]) / pip; adiff = diff.abs()
     # Timestamp alignment: does shifting the live minutes by -2..+2 line them up better with Dukascopy? (closes of consecutive minutes, in pips)
-    best_shift, best_err = 0, None
-    Dc = D["mid_c"]; Lc = L["mid_c"]
+    best_shift, best_err = 0, None; errs = {}; after = {}
     for sh in (-2, -1, 0, 1, 2):
-        s = Lc.copy(); s.index = s.index + pd.Timedelta(minutes=sh); j = Dc.index.intersection(s.index)
+        s_ = L["mid_o"].copy(); s_.index = s_.index + pd.Timedelta(minutes=sh); j = D.index.intersection(s_.index)
         if len(j) < 60: continue
-        err = float(((s.loc[j] - Dc.loc[j]).abs() / pip).mean())
+        e_ = (s_.loc[j] - D.loc[j, "mid_o"]).abs() / pip; err = float(e_.mean()); errs[sh] = round(err, 3); after[sh] = (round(float(e_.median()), 3), round(float(e_.quantile(0.95)), 3))
         if best_err is None or err < best_err - 1e-9: best_shift, best_err = sh, err
     out = dict(pair=pair, minutes_dukascopy=int(len(D)), minutes_live=int(len(L)), coverage=round(cov, 4), missing_in_live=int(len(missing)), extra_in_live=int(len(extra)),
                median_abs_diff_pips=round(float(adiff.median()), 3), p95_abs_diff_pips=round(float(adiff.quantile(0.95)), 3), max_abs_diff_pips=round(float(adiff.max()), 3),
-               mean_signed_diff_pips=round(float(diff.mean()), 3), best_time_shift_min=int(best_shift))
+               mean_signed_diff_pips=round(float(diff.mean()), 3), best_time_shift_min=int(best_shift), mean_abs_diff_by_shift=errs, median_p95_at_best_shift=after.get(best_shift))
     issues = []
     if cov < 0.95: issues.append(f"only {cov:.1%} of Dukascopy's minutes are in the live file")
     elif cov < 0.98: issues.append(f"{cov:.1%} of Dukascopy's minutes are in the live file")
     if out["p95_abs_diff_pips"] > 1.0: issues.append(f"prices differ by up to {out['p95_abs_diff_pips']} pips (95th percentile)")
     if abs(out["mean_signed_diff_pips"]) > 0.3: issues.append(f"live prices sit {out['mean_signed_diff_pips']:+} pips from Dukascopy on average")
-    if best_shift != 0: issues.append(f"the live minutes line up better when shifted {best_shift:+d} min (possible timestamp offset)")
+    if best_shift != 0: issues.append(f"the live minutes line up better when shifted {best_shift:+d} min (possible timestamp offset; mean error {errs.get(0)} pip now vs {errs.get(best_shift)} pip shifted)")
     out["issues"] = issues; out["status"] = "OK" if not issues else ("FAIL" if (cov < 0.95 or out["p95_abs_diff_pips"] > 2.0 or best_shift != 0) else "WARN")
     return out
 
@@ -43,5 +42,5 @@ def render(day, results):
          "| Pair | Status | Coverage | Missing | Median diff | 95th pct | Max | Time shift | Notes |", "|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         if r["status"] == "SKIPPED": L.append(f"| {r['pair']} | SKIPPED | | | | | | | {r['note']} |"); continue
-        L.append(f"| {r['pair']} | {r['status']} | {r['coverage']:.1%} | {r['missing_in_live']} | {r['median_abs_diff_pips']} pip | {r['p95_abs_diff_pips']} pip | {r['max_abs_diff_pips']} pip | {r['best_time_shift_min']:+d} min | {'; '.join(r['issues']) or 'all good'} |")
+        L.append(f"| {r['pair']} | {r['status']} | {r['coverage']:.1%} | {r['missing_in_live']} | {r['median_abs_diff_pips']} pip | {r['p95_abs_diff_pips']} pip | {r['max_abs_diff_pips']} pip | {r['best_time_shift_min']:+d} min (after: {r['median_p95_at_best_shift']}) | {'; '.join(r['issues']) or 'all good'} |")
     return "\n".join(L) + "\n"
