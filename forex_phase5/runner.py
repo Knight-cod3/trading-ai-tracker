@@ -78,6 +78,17 @@ class ShadowRunner:
             made.append(pred); self.n.send("signal", f"{r.label} {s['pair']}: call {s['direction']}", f"[{r.tier}] shadow only, horizon {s['horizon']} min", prediction_id=pid, rule=s["rule"])
         return made
 
+    def _cannot_score(self, p, ts, b, e, as_of):
+        """Say WHY a call could not be scored yet. A short wait for the final price minute is routine (logged quietly, no push); anything else is an integrity alert."""
+        need = ts + timedelta(minutes=p["horizon_minutes"]); feed_end = b.t0 + len(b.a["bid_o"]) - 1
+        end_t = datetime.fromtimestamp(feed_end * 60, tz=timezone.utc); short = (need - end_t).total_seconds() / 60; fmt = lambda t: t.strftime("%d %b %H:%M UTC")
+        if isinstance(e, IndexError) and short > 0 and (as_of - end_t).total_seconds() / 60 < 45:
+            self.n.send("info", f"waiting to score {p['prediction_id']}", f"The price feed for {p['instrument']} ends at {fmt(end_t)} and this call needs prices up to about {fmt(need)} ({short:.0f} min more). Routine: it is retried on the next run and nothing is lost.")
+        elif isinstance(e, IndexError) and short > 0:
+            self.n.send("integrity", f"cannot score {p['prediction_id']}", f"Still waiting for prices after {(as_of - end_t).total_seconds() / 60:.0f} min: the {p['instrument']} feed ends at {fmt(end_t)} but this call needs data to about {fmt(need)}. Check that the price feed is running.")
+        else:
+            self.n.send("integrity", f"cannot score {p['prediction_id']}", f"Unexpected error while scoring (feed is up to {fmt(end_t)}, needed {fmt(need)}): {e!r}")
+
     def settle(self, as_of: datetime):
         done = []
         with contextlib.closing(self.store.connect()) as db: rows = db.execute("SELECT p.content_json, p.created_at_utc FROM predictions p LEFT JOIN outcomes o ON o.prediction_id=p.prediction_id WHERE o.prediction_id IS NULL").fetchall()
@@ -89,7 +100,8 @@ class ShadowRunner:
             if i < 0: continue
             shift = i - p["bar_index"]; spec = {k: (v + shift if k in ("start", "end", "index") and isinstance(v, (int, float)) else v) for k, v in p["score"].items()}
             try: sc = score_signal(b, dict(direction=p["direction"], score=spec, index=i), as_of)
-            except Exception as e: self.n.send("integrity", f"cannot score {p['prediction_id']}", repr(e)); continue
+            except Exception as e:
+                self._cannot_score(p, ts, b, e, as_of); continue
             if sc is None: continue
             H = p["horizon_minutes"]; a = b.a; sl = slice(i, i + H)
             hi = (a["bid_h"][sl] + a["ask_h"][sl]) / 2; lo = (a["bid_l"][sl] + a["ask_l"][sl]) / 2; cl = (a["bid_c"][sl] + a["ask_c"][sl]) / 2

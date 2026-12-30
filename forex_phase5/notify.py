@@ -3,7 +3,7 @@ Add a sink (any callable taking one dict) to forward to email/Telegram/Slack on 
 from __future__ import annotations
 import json, sys
 from datetime import datetime, timezone
-KINDS = ("signal", "outcome", "drift_alarm", "evidence", "feed_stale", "integrity")
+KINDS = ("signal", "outcome", "drift_alarm", "evidence", "feed_stale", "integrity", "info")
 
 class Notifier:
     def __init__(self, log_path="phase5_notifications.jsonl", sinks=None, console=True, clock=None):

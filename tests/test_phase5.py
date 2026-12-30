@@ -159,3 +159,12 @@ def test_settle_survives_the_live_array_sliding_forward(tmp_path):
     shift = 120; b2 = Bars(b.pair, b.t0 + shift, {k: v[shift:] for k, v in b.a.items()}); R.bars["EURUSD"] = b2
     clk[0] = u + timedelta(minutes=33); done = R.settle(clk[0])
     assert len(done) == 1 and done[0]["hit"] == 1 and done[0]["official"] is True and R.integrity() == []
+
+def test_cannot_score_says_why_and_only_escalates_when_it_persists(tmp_path):
+    from forex_study.bars import Bars
+    b, u, i = bars_with_fix_move(-5.0); clk = [u + timedelta(seconds=5)]; R = _runner(tmp_path, b, clk); assert len(R.scan(clk[0])) == 1
+    cut = i + 25; R.bars["EURUSD"] = Bars(b.pair, b.t0, {k: v[:cut] for k, v in b.a.items()})   # feed stops 25 minutes after the decision; the call needs 30
+    clk[0] = u + timedelta(minutes=33); assert R.settle(clk[0]) == []
+    n = [x for x in R.n.recent(5) if "score" in x["title"]]; assert n and n[0]["kind"] == "info" and "ends at" in n[0]["body"] and "Routine" in n[0]["body"]
+    clk[0] = u + timedelta(minutes=120); R.settle(clk[0]); n = [x for x in R.n.recent(5) if "cannot score" in x["title"]]
+    assert n and n[0]["kind"] == "integrity" and "Still waiting" in n[0]["body"]
