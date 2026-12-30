@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
-      - run: pip install numpy pandas tzdata
+      - run: pip install numpy pandas scipy scikit-learn tzdata
       - name: Read the live prices from the tracker's state branch (read-only)
         run: |
           git fetch origin state
