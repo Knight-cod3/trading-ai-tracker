@@ -20,9 +20,17 @@ def test_missing_minutes_are_flagged():
     rows, live = _rows(drop=0.08); r = compare("EURUSD", rows, live, DS, DE); assert r["status"] == "FAIL" and r["coverage"] < 0.95 and r["missing_in_live"] > 0
 
 def test_a_time_offset_is_detected():
-    rows, live = _rows(shift=1); r = compare("EURUSD", rows, live, DS, DE); assert r["best_time_shift_min"] != 0 and r["status"] == "FAIL"
+    rows, live = _rows(shift=3); r = compare("EURUSD", rows, live, DS, DE); assert r["best_time_shift_min"] != 0 and r["status"] == "FAIL"
 
 def test_price_gap_is_flagged_and_no_data_is_skipped():
     rows, live = _rows(noise=0.0006); r = compare("EURUSD", rows, live, DS, DE); assert r["p95_abs_diff_pips"] > 1.0 and r["status"] in ("WARN", "FAIL")
     assert compare("EURUSD", [], live, DS, DE)["status"] == "SKIPPED"
     assert "SKIPPED" in render("2026-12-29", [compare("EURUSD", [], live, DS, DE)])
+
+
+def test_the_known_clock_offset_alone_is_not_an_alert():
+    rows, live = _rows(shift=1)   # live labels one minute later than the reference = best shift -1
+    r = compare("EURUSD", rows, live, DS, DE); assert r["best_time_shift_min"] == -1 and r["status"] == "OK" and r["known_clock_offset_min"] == -1
+
+def test_a_new_offset_is_still_an_alert():
+    rows, live = _rows(shift=3); r = compare("EURUSD", rows, live, DS, DE); assert r["status"] == "FAIL" and any("NEW or changed" in i for i in r["issues"])
