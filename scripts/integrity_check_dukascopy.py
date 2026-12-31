@@ -25,6 +25,7 @@ def work(p):
 results = [work(p) for p in INSTRUMENTS]   # one pair at a time: gentler on the feed than three at once
 md = render(str(day), results); print(json.dumps([{k: v for k, v in r.items() if k in ('pair', 'mean_abs_diff_by_shift', 'mean_abs_diff_close_by_shift', 'return_correlation_by_shift')} for r in results])); jp = os.path.join(a.out, f"report_{day}.json")
 json.dump(dict(day=str(day), results=results), open(jp, "w"), indent=1); open(os.path.join(a.out, f"report_{day}.md"), "w").write(md); print(md)
+open(os.path.join(a.out, "COMPLETE" if not any(r.get("unavailable") for r in results) else "INCOMPLETE"), "w").write(str(day))
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(md)
 bad = [r for r in results if r["status"] in ("WARN", "FAIL")]
 if bad:
