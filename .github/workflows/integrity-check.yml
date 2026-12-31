@@ -1,32 +1,51 @@
 name: nightly-price-check
 on:
-  schedule: [{cron: "40 6 * * *"}]
+  schedule: [{cron: "40 6,12,18 * * *"}]
   workflow_dispatch:
     inputs:
       day: {description: "UTC day to check, YYYY-MM-DD (default: yesterday)", required: false, default: ""}
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
 concurrency: {group: integrity, cancel-in-progress: false}
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
+      - name: Work out the day and whether it is already done
+        id: day
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          DAY="${{ github.event.inputs.day }}"; [ -z "$DAY" ] && DAY=$(date -u -d yesterday +%F)
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          N=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=price-check-complete-$DAY" --jq '[.artifacts[] | select(.expired == false)] | length' 2>/dev/null || echo 0)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$N" != "0" ]; then echo "done=true" >> "$GITHUB_OUTPUT"; echo "Already complete for $DAY, nothing to do."; else echo "done=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.day.outputs.done != 'true'
       - uses: actions/setup-python@v5
+        if: steps.day.outputs.done != 'true'
         with: {python-version: "3.12", cache: pip}
       - run: pip install numpy pandas scipy scikit-learn tzdata
+        if: steps.day.outputs.done != 'true'
       - name: Read the live prices from the tracker's state branch (read-only)
+        if: steps.day.outputs.done != 'true'
         run: |
           git fetch origin state
           git checkout origin/state -- state
           mkdir -p data/live && cp state/data/live/*_1m_live.csv data/live/
       - name: Compare with Dukascopy
+        if: steps.day.outputs.done != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python scripts/integrity_check_dukascopy.py ${{ github.event.inputs.day && format('--day {0}', github.event.inputs.day) || '' }}
+        run: python scripts/integrity_check_dukascopy.py --day ${{ steps.day.outputs.day }}
       - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: price-check, path: integrity/}
+        if: always() && steps.day.outputs.done != 'true'
+        with: {name: "price-check-${{ steps.day.outputs.day }}-${{ github.run_id }}", path: integrity/}
+      - name: Mark the day complete
+        if: always() && steps.day.outputs.done != 'true' && hashFiles('integrity/COMPLETE') != ''
+        run: echo ${{ steps.day.outputs.day }} > complete.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.day.outputs.done != 'true' && hashFiles('integrity/COMPLETE') != ''
+        with: {name: "price-check-complete-${{ steps.day.outputs.day }}", path: complete.txt}
