@@ -41,6 +41,7 @@ LIB = {r.id: r for r in [
     _r("F9_H4_away", "F9", "Asian window: move away from the nearest H4 swing level", "control", 0.50, 240),
     _r("F8_trend_pullback_1R", "F8", "Scaled H4/H1/M15 trend-pullback: +1R before -1R", "control", 0.50, 480, True),
     _r("generic_reversal", "F17", "Reversal after a >=1.5x typical 30-min move, any NY hour (30m hold)", "control", 0.50, 30),   # appended LAST so existing T-ids do not shift
+    _r("away_pdhl_2100", "F19-S2", "21:00 NY: move away from the nearest prior-day high/low (2h window, net move >=5 pips)", "control", 0.50, 120),   # added 1 Jan 2027, appended LAST so existing T-ids do not shift
 ]}
 # control hypotheses (retired ids cannot predict; control tracking gets its own ids). Tested n and results are from the research ledger.
 CONTROL_HYP = {rid: f"T-{i+1:03d}" for i, rid in enumerate(r for r in LIB if LIB[r].tier in ("control", "unstable"))}
@@ -238,6 +239,25 @@ def detect_m15(bars, as_of, days_back, tb, lo, EV):
             out.append(sig("F8_trend_pullback_1R", pair, du, "up" if cnd["dir"] == 1 else "down", ge, entry / pip, dict(kind="touch_R", start=ge, stop_pips=float(rd / pip), k=1, hold=480)))
     return out
 
+def detect_away_pdhl_2100(bars, as_of, days_back):
+    """Family 19, strategy S2 at the 21:00 NY start (frozen definition, scripts/run_family19.py): weekdays, market open. Prior day = the completed 17:00-17:00 NY day (mid high/low).
+    Call = move away from the nearer of that day's high and low, if the 21:00 mid open is strictly between them. Scored over 120 min, mid open to mid close, net move >= 5 pips (else no scored move)."""
+    out = []; NYZ = ZoneInfo("America/New_York"); a = bars.a; pip = PIP[bars.pair]
+    for d in _days(as_of, days_back):
+        u = datetime(d.year, d.month, d.day, 21, 0, tzinfo=NYZ).astimezone(timezone.utc)
+        if u > as_of or d.weekday() >= 5 or not _is_open_ny(u) or u.astimezone(NYZ).hour != 21: continue
+        i = bars.index_of(u)
+        if i < 3000: continue
+        t17 = datetime(d.year, d.month, d.day, 17, 0, tzinfo=NYZ); e = bars.index_of(t17.astimezone(timezone.utc)); s0 = bars.index_of((t17 - timedelta(days=1)).astimezone(timezone.utc))
+        if e < 0 or s0 < 0 or e > i: continue
+        hi = (a["bid_h"][s0:e] + a["ask_h"][s0:e]) / 2; lo = (a["bid_l"][s0:e] + a["ask_l"][s0:e]) / 2
+        if np.isnan(hi).all() or np.isnan(lo).all() or np.isnan(a["bid_o"][i]) or np.isnan(a["ask_o"][i]): continue
+        H, L_ = float(np.nanmax(hi)), float(np.nanmin(lo)); p0 = float((a["bid_o"][i] + a["ask_o"][i]) / 2)
+        up = (H - p0) / pip if H > p0 else np.inf; dn = (p0 - L_) / pip if L_ < p0 else np.inf
+        if not (np.isfinite(up) and np.isfinite(dn)): continue
+        out.append(sig("away_pdhl_2100", bars.pair, u, "down" if up < dn else "up", i, p0 / pip, dict(kind="net_window", start=i, len=120, min_abs=5.0), dist_to_high_pips=float(up), dist_to_low_pips=float(dn)))
+    return out
+
 def detect_all(bars: dict, as_of: datetime, EV, days_back=3, only=None):
     """All signals whose decision time is within the last `days_back` days and not after as_of."""
     res = []
@@ -245,6 +265,7 @@ def detect_all(bars: dict, as_of: datetime, EV, days_back=3, only=None):
         tb, lo = tail(b, as_of)
         res += detect_fix_family(b, as_of, days_back)
         res += detect_generic_reversal(b, as_of, days_back)
+        res += detect_away_pdhl_2100(b, as_of, days_back)
         res += detect_windows(b, as_of, days_back, tb, lo)
         res += detect_m15(b, as_of, days_back, tb, lo, EV)
     return [s for s in res if only is None or s["rule"] in only]

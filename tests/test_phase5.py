@@ -1,6 +1,7 @@
 import sys, os, json, numpy as np, pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from datetime import datetime, timedelta, timezone, date
+from zoneinfo import ZoneInfo
 from forex_study.bars import Bars
 from forex_phase5 import BarsView, LookAheadError, Notifier, page_hinkley, sprt, wilson, required_n, ShadowRunner, render_dashboard
 from forex_phase5.runner import ScoreBook
@@ -91,7 +92,7 @@ def test_feed_stale_only_when_market_open():
 
 
 def test_library_is_complete_and_controls_have_own_hypotheses():
-    assert len(LIB) == 17 and {r.tier for r in LIB.values()} == {"promising", "unstable", "control"}
+    assert len(LIB) == 18 and {r.tier for r in LIB.values()} == {"promising", "unstable", "control"}
     ids = [r.hyp_id for r in LIB.values()]; assert len(set(ids)) == len(ids)
     assert all(h.startswith("T-") for h in CONTROL_HYP.values()) and "fix_reversal" not in CONTROL_HYP
 
@@ -147,9 +148,9 @@ def test_reach_tiers_include_five_pips():
 
 def test_evidence_correction_is_within_group(tmp_path):
     b = make_bars(); clk = [datetime(2026, 12, 16, 12, tzinfo=timezone.utc)]; R = _runner(tmp_path, b, clk, start=date(2026, 12, 14), only=None)
-    st = R.standings(); assert len(st) == 17
+    st = R.standings(); assert len(st) == 18
     assert {v["group"] for k, v in st.items() if v["tier"] == "promising"} == {"confirmatory"} and {v["group"] for k, v in st.items() if v["tier"] != "promising"} == {"exploratory"}
-    assert st["fix_reversal"]["group_size"] == 2 and st["generic_reversal"]["group_size"] == 15
+    assert st["fix_reversal"]["group_size"] == 2 and st["generic_reversal"]["group_size"] == 16
 
 def test_settle_survives_the_live_array_sliding_forward(tmp_path):
     """The live bars keep only the last 130 days, so the array start moves every run. A call made earlier must still be scored on its own minutes."""
@@ -168,3 +169,18 @@ def test_cannot_score_says_why_and_only_escalates_when_it_persists(tmp_path):
     n = [x for x in R.n.recent(5) if "score" in x["title"]]; assert n and n[0]["kind"] == "info" and "ends at" in n[0]["body"] and "Routine" in n[0]["body"]
     clk[0] = u + timedelta(minutes=120); R.settle(clk[0]); n = [x for x in R.n.recent(5) if "cannot score" in x["title"]]
     assert n and n[0]["kind"] == "integrity" and "Still waiting" in n[0]["body"]
+
+def test_away_pdhl_2100_calls_away_from_nearest_level():
+    from forex_phase5.library import detect_away_pdhl_2100
+    NYZ = ZoneInfo("America/New_York"); d = date(2026, 12, 15); t17 = datetime(2026, 12, 15, 17, tzinfo=NYZ).astimezone(timezone.utc); u = datetime(2026, 12, 15, 21, tzinfo=NYZ).astimezone(timezone.utc)
+    start = datetime(2026, 12, 14, tzinfo=timezone.utc); i17 = int((t17 - start).total_seconds() // 60); i21 = int((u - start).total_seconds() // 60)
+    def mk(price_at_21):
+        def fn(k):
+            if k == i17 - 600: return 1.1050      # prior day's high, 10h before 17:00
+            if k == i17 - 300: return 1.0950      # prior day's low
+            return price_at_21 if k >= i21 - 5 else 1.1000
+        return make_bars(fn=fn)
+    for px, want in ((1.1040, "down"), (1.0960, "up")):
+        b = mk(px); out = [s for s in detect_away_pdhl_2100(b, u + timedelta(minutes=1), 1) if s["decision_utc"] == u]
+        assert len(out) == 1 and out[0]["direction"] == want and out[0]["score"]["len"] == 120 and out[0]["score"]["min_abs"] == 5.0
+    assert [s for s in detect_away_pdhl_2100(mk(1.1040), u - timedelta(minutes=5), 1) if s["decision_utc"] == u] == []   # not before 21:00
