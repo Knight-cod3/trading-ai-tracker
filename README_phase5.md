@@ -27,3 +27,8 @@ Needs: at least 90 days of 1-minute history in the files you point --data at (th
 Discovery lane (forex_phase5/discovery.py, scripts/phase5_discovery.py): scans 357 fixed probes (window x pair x feature value). A lead needs n>=100, BH q<0.05, the same direction in both halves; 'strong' also needs p x cumulative search burden < 0.05. Leads go to the Phase 4 idea queue as 'analysis' proposals and wait for a human; nothing can approve itself. Every scan adds to a hash-chained search log, so the burden only grows (now 427). Forward scans use only data from 2026-12-12 on; history scans are exploration only. In simulation about 8% of pure-noise scans produce a lead (nominal 5%) and none produce a 'strong' one.
 First scan: history 2020-03..2023-12 found 0 leads.
 Family 15 (new literature models) is drafted in preregistration/family15_v0.1_DRAFT.md and has NOT been run; it needs your approval.
+
+## Audit re-scoring (Dukascopy), added 1 Jan 2027
+`.github/workflows/audit-rescore.yml` runs three times a day. For every UTC day up to two days ago that has not been audited yet, it re-scores each logged call on Dukascopy prices
+(`forex_phase5/audit.py`, `scripts/audit_rescore.py`) and appends live-vs-Dukascopy results to `audit_scorebook.jsonl` on the separate `audit` branch, with `summary.md` shown on the dashboard as "Clock check".
+It never reads or writes anything except the live record (read-only) and the audit branch. The live scorebook is never changed; if the two feeds disagree, that is reported, not corrected.

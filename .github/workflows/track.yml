@@ -22,6 +22,9 @@ jobs:
           if git rev-parse origin/state >/dev/null 2>&1 && git show origin/state:state/STATE_VERSION 2>/dev/null | grep -qx 4; then git checkout origin/state -- state && cp -rn state/. . ; fi
           mkdir -p data/live
           for p in eurusd gbpusd usdjpy; do [ -f data/live/${p}_1m_live.csv ] || cp data/seed/${p}_1m_live.csv data/live/; done
+      - name: Audit summary for the website (optional)
+        run: |
+          git fetch origin audit 2>/dev/null && git show FETCH_HEAD:audit/summary.md > audit_summary.md 2>/dev/null || true
       - name: Fetch prices and tick
         env:
           TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}

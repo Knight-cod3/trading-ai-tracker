@@ -19,7 +19,8 @@ d=os.path.join(ROOT,"phase5_dashboard.html")
 if os.path.exists(d):
     s=open(d,encoding="utf-8").read(); i=s.find("<body")
     inner=s[s.find(">",i)+1:s.rfind("</body>")] if i>=0 else s
-    w("index.html",page("Live shadow tracking",status_html+inner))
+    ap_=os.path.join(ROOT,"audit_summary.md"); audit_html=f"<div class=card><h2 style='margin:0'>Clock check (audit)</h2><pre style='white-space:pre-wrap'>{html.escape(open(ap_,encoding='utf-8').read())}</pre></div>" if os.path.exists(ap_) else ""
+    w("index.html",page("Live shadow tracking",status_html+inner+audit_html))
 else: w("index.html",page("Live shadow tracking","<p>No live data yet. The tracker has not run.</p>"))
 # research ledger
 rows=list(csv.reader(open(os.path.join(ROOT,"results","experiment_ledger.csv"),encoding="utf-8")))

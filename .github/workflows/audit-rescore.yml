@@ -1,0 +1,36 @@
+name: audit-rescore
+on:
+  schedule: [{cron: "10 7,13,19 * * *"}]
+  workflow_dispatch:
+    inputs:
+      day: {description: "UTC day to audit, YYYY-MM-DD (default: every day not yet audited up to 2 days ago)", required: false, default: ""}
+permissions: {contents: write}
+concurrency: {group: audit-rescore, cancel-in-progress: false}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install numpy pandas scipy scikit-learn tzdata
+      - name: Read the live record (read-only) and the audit branch
+        run: |
+          git fetch origin state
+          git checkout origin/state -- state
+          mkdir -p audit
+          if git fetch origin audit; then git checkout FETCH_HEAD -- audit; else echo "No audit branch yet, starting fresh."; fi
+      - name: Re-score on Dukascopy prices
+        run: |
+          ARGS=""; [ -n "${{ github.event.inputs.day }}" ] && ARGS="--day ${{ github.event.inputs.day }}"
+          python scripts/audit_rescore.py --db state/forex_phase5_live.db --scores state/forex_phase5_scores.jsonl --audit audit $ARGS
+      - name: Save the audit scorebook (its own branch; the tracker's state is never touched)
+        run: |
+          git config user.name audit; git config user.email audit@users.noreply.github.com
+          git checkout --orphan audittmp; git rm -rf --cached . >/dev/null 2>&1
+          git add -f audit; git commit -qm "audit $(date -u +%FT%TZ)" || exit 0
+          git push -f origin audittmp:audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "audit-${{ github.run_id }}", path: audit/}
